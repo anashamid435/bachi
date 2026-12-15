@@ -1,0 +1,52 @@
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--color-border-gold-soft);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(40% 50% at 50% 50%, var(--color-glow), transparent 75%),
+    var(--color-bg-sunken);
+  overflow: hidden;
+}
+
+.ring {
+  position: absolute;
+  width: 9rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border-accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ripple 3.2s ease-out infinite;
+
+  &:nth-child(2) {
+    animation-delay: 1.6s;
+  }
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+.icon {
+  display: inline-flex;
+  color: var(--color-accent);
+}
+
+.icon--spin {
+  animation: spin 6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

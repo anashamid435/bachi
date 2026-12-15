@@ -1,0 +1,130 @@
+.section {
+  padding: var(--section-pad) 0;
+  background: var(--color-bg-primary);
+}
+
+.layout {
+  display: grid;
+  gap: 2.5rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 4rem;
+  }
+}
+
+.aside {
+  @media (min-width: 1024px) {
+    position: sticky;
+    top: calc(4.9375rem + 1.5rem);
+  }
+}
+
+.frame {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-xl);
+
+  @media (min-width: 1024px) {
+    aspect-ratio: 4 / 5;
+    max-height: calc(100vh - 4.9375rem - 3rem);
+  }
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.9) sepia(0.1) brightness(0.96);
+}
+
+.content {
+  display: grid;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--color-border);
+
+  @media (min-width: 768px) {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  // A gold rule draws across the top edge on hover.
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-accent) 0%, var(--color-text-accent) 100%);
+    transform-origin: left center;
+    scale: 0 1;
+    transition: scale var(--transition-slow);
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      scale: 1;
+    }
+
+    &:hover .number {
+      color: var(--color-text-accent);
+      translate: 0.25rem 0;
+    }
+  }
+}
+
+.number {
+  font-size: clamp(2.25rem, 1.75rem + 1.6vw, 3.25rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  color: color-mix(in srgb, var(--color-text-accent) 70%, transparent);
+  transition:
+    color var(--transition-normal),
+    translate 220ms cubic-bezier(0.32, 1.18, 0.42, 1);
+}
+
+.stepText {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: var(--text-h4);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.stepBody {
+  max-width: 58ch;
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step::before,
+  .number {
+    transition: none;
+  }
+}

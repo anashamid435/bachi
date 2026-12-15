@@ -1,0 +1,40 @@
+{
+  "name": "bachi",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "web-app",
+    "backend",
+    "admin",
+    "packages/quote-pricing",
+    "packages/category-ui"
+  ],
+  "scripts": {
+    "dev:web-app": "npm run dev --workspace=web-app",
+    "dev:backend": "npm run start:dev --workspace=backend",
+    "dev:admin": "npm run dev --workspace=admin",
+    "build:web-app": "npm run build --workspace=web-app",
+    "build:backend": "npm run build --workspace=backend",
+    "build:admin": "npm run build --workspace=admin",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write .",
+    "docker:up": "npm run docker:up --workspace=backend",
+    "docker:down": "npm run docker:down --workspace=backend",
+    "prepare": "husky"
+  },
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.1",
+    "@commitlint/config-conventional": "^21.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.8",
+    "prettier": "^3.4.2",
+    "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "vite": "^7.3.1"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "@bachi/quote-pricing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Quote price, add-on price, travel charge, event-time window and quote limits, shared by the backend and the website so both get the same cents.",
+  "main": "index.cjs",
+  "types": "index.d.ts"
+}

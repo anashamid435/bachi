@@ -1,0 +1,20 @@
+{
+  "cliVersion": "0.4.0",
+  "createdWithCli": "0.4.0",
+  "createdAt": "2026-12-14T11:56:10.619Z",
+  "projectName": "bachi",
+  "modules": {
+    "webApp": {
+      "template": "next",
+      "folder": "web-app"
+    },
+    "backend": {
+      "template": "nest",
+      "folder": "backend"
+    },
+    "admin": {
+      "template": "react",
+      "folder": "admin"
+    }
+  }
+}

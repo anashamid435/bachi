@@ -1,0 +1,144 @@
+// The photo banner. The section carries the global `dark` class, so every
+// token inside it resolves to the dark palette in both themes.
+.banner {
+  // Height of the sticky header (bar + hairline) the banner slides under.
+  --banner-header: 4.9375rem;
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: calc(
+    clamp(28rem, 22rem + 18vw, 40rem) + var(--banner-header) - clamp(4.25rem, 4rem + 1vw, 4.5rem)
+  );
+  margin-top: calc(var(--banner-header) * -1);
+  padding-top: var(--banner-header);
+  background: #0a0a09;
+  color: var(--color-text-primary);
+
+  @media (max-width: 1099px) {
+    --banner-header: 4.0625rem;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+}
+
+.backdropImage {
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.92) sepia(0.1) brightness(0.96);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(90% 80% at 22% 52%, rgb(8 8 7 / 0.76) 0%, rgb(8 8 7 / 0.52) 46%, rgb(8 8 7 / 0.18) 100%),
+    linear-gradient(180deg, rgb(8 8 7 / 0.5) 0%, rgb(8 8 7 / 0.12) 40%, rgb(8 8 7 / 0.6) 100%);
+}
+
+// A warm glow top-left and two hairline gold arcs.
+.ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    62% 52% at 16% 14%,
+    color-mix(in srgb, var(--c-gold-500) 16%, transparent) 0%,
+    transparent 62%
+  );
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  &::before {
+    top: 4%;
+    left: 20%;
+    width: 84rem;
+    border: 1px solid color-mix(in srgb, var(--c-gold-500) 26%, transparent);
+  }
+
+  &::after {
+    top: 92%;
+    left: 86%;
+    width: 46rem;
+    border: 1px solid color-mix(in srgb, var(--c-gold-500) 20%, transparent);
+  }
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.45;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--c-gold-200) 12%, transparent) 0.5px,
+    transparent 0.5px
+  );
+  background-size: 4px 4px;
+}
+
+.inner {
+  display: grid;
+  align-self: center;
+  justify-items: start;
+  gap: 1.25rem;
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+.title {
+  max-width: var(--banner-measure, 17ch);
+  margin: 0;
+  font-size: clamp(2.25rem, 0.5rem + 4.2vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--c-ink-50);
+  text-wrap: balance;
+}
+
+.titleSplit {
+  max-width: var(--banner-measure, 30ch);
+  text-wrap: pretty;
+
+  .accent {
+    display: block;
+  }
+}
+
+.accent {
+  font-style: normal;
+  color: var(--c-gold-200);
+}
+
+.body {
+  max-width: 52ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--c-ink-200);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}

@@ -1,0 +1,184 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.stage {
+  --spot-y: 58%;
+  --spot-r: 5.5rem;
+
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--color-border-gold-soft);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, #0b0b0a 0%, #151410 100%);
+  cursor: crosshair;
+  touch-action: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wire {
+  fill: none;
+  stroke: rgb(187 143 63 / 0.35);
+  stroke-width: 0.15;
+}
+
+.bulb {
+  fill: #f3dfae;
+  filter: drop-shadow(0 0 0.8px rgb(243 223 174 / 0.9));
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.guest {
+  fill: #3a3832;
+  stroke: rgb(255 255 255 / 0.06);
+  stroke-width: 0.15;
+}
+
+.hat {
+  fill: var(--c-gold-500);
+  stroke: var(--c-gold-300);
+  stroke-width: 0.15;
+}
+
+// Everything outside the spotlight sits in the dark.
+.dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle var(--spot-r) at var(--spot-x) var(--spot-y),
+    transparent 0,
+    transparent 72%,
+    rgb(5 5 4 / 0.97) 100%
+  );
+  transition: opacity var(--transition-slow);
+  pointer-events: none;
+}
+
+.ring {
+  position: absolute;
+  left: var(--spot-x);
+  top: var(--spot-y);
+  width: calc(var(--spot-r) * 2);
+  aspect-ratio: 1;
+  border: 1px solid rgb(187 143 63 / 0.55);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hintGlow {
+  position: absolute;
+  left: var(--hint-x);
+  top: 34%;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(207 170 92 / 0.55), transparent 70%);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage--hint .hintGlow {
+  animation: hint-pulse 0.8s ease-in-out 2;
+}
+
+@keyframes hint-pulse {
+  50% {
+    opacity: 1;
+  }
+}
+
+.stage--found {
+  .dim {
+    opacity: 0;
+  }
+
+  .ring {
+    border-color: var(--c-gold-400);
+    box-shadow: 0 0 2rem rgb(187 143 63 / 0.45);
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hintButton {
+  height: 2rem;
+  padding: 0 1.4rem;
+  border: 1.5px solid var(--color-border-accent);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-accent);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-bg-accent);
+  }
+}
+
+.keys {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-tertiary);
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    height: 1.5rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+  }
+}
+
+.result {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-accent);
+}
+
+.help {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}

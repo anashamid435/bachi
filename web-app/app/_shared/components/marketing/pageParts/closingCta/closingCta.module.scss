@@ -1,0 +1,101 @@
+.section {
+  padding-top: var(--section-pad);
+}
+
+.flush {
+  padding-top: 0;
+}
+
+// Carries the global `dark` class: the panel reads the same in both themes.
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #0a0a09;
+  color: var(--color-text-primary);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.88) sepia(0.12) brightness(0.92);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(80% 72% at 50% 46%, rgb(8 8 7 / 0.86) 0%, rgb(8 8 7 / 0.7) 52%, rgb(8 8 7 / 0.52) 100%),
+    linear-gradient(180deg, rgb(8 8 7 / 0.62) 0%, rgb(8 8 7 / 0.3) 42%, rgb(8 8 7 / 0.72) 100%);
+}
+
+.inner {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: calc(var(--section-pad) * 1.45) var(--page-gutter);
+  text-align: center;
+}
+
+// The four-point brand star.
+.sparkle {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--c-gold-500);
+  clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.25rem, 0.5rem + 4.5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--c-ink-50);
+  text-wrap: balance;
+}
+
+.accent {
+  font-style: normal;
+  color: var(--c-gold-200);
+}
+
+.body {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--c-ink-200);
+  text-wrap: pretty;
+}
+
+// Stacked and centred on phones, side by side from 640px.
+.actions {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.75rem;
+
+  > * {
+    justify-content: center;
+  }
+
+  @media (min-width: 640px) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1rem;
+    width: auto;
+  }
+}

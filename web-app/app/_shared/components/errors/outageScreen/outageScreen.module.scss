@@ -1,0 +1,14 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  overflow-y: auto;
+  background: var(--color-bg-primary);
+}
+
+.status {
+  margin-top: 0.75rem !important;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-text-accent);
+}

@@ -1,0 +1,99 @@
+// A raised band between gold hairlines.
+.section {
+  padding-block: clamp(3rem, 2rem + 5vw, 6rem);
+  border-block: 1px solid rgb(187 143 63 / 0.18);
+  background: color-mix(in srgb, var(--color-bg-secondary) 55%, var(--color-bg-primary));
+  // Arriving from "How payouts work", stop just under the sticky header.
+  scroll-margin-top: 5.5rem;
+}
+
+// Steps first and the photo last on small screens; photo on the left beside them.
+.layout {
+  display: grid;
+  gap: 2.5rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: 4rem;
+  }
+}
+
+.aside {
+  order: 2;
+
+  @media (min-width: 1024px) {
+    order: 0;
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: clip;
+  border-radius: var(--radius-xl);
+
+  @media (min-width: 1024px) {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.content {
+  display: grid;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--color-border);
+
+  @media (min-width: 640px) {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.number {
+  font-size: clamp(2.25rem, 1.75rem + 1.6vw, 3.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--color-text-accent) 70%, transparent);
+}
+
+.stepText {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: clamp(1.125rem, 1.11rem + 0.156vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
+.stepBody {
+  max-width: 58ch;
+  margin: 0;
+  font-size: 0.938rem;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}

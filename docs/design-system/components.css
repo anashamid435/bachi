@@ -1,0 +1,1196 @@
+/* ============================================================================
+   BACHI DESIGN SYSTEM — COMPONENTS
+   Version: 2.0 · extracted 2026-09-07
+
+   Extracted verbatim from reference.html (lines 835–2014) so that product
+   screens consume the system rather than copying it. reference.html still
+   carries its own inline copy plus the page chrome above line 835; that copy
+   and this file must not diverge.
+
+   Depends on tokens.css — every value here resolves through a semantic token.
+   Load order: tokens.css, then this file.
+
+   Page chrome (.shell, .nav, .banner, .controls, and the bare element rules
+   for body/h1-h3/p/section/table) is deliberately NOT here. It styles the
+   reference document itself, not the product.
+   ============================================================================ */
+
+/* buttons — brand sheet 4 */
+@keyframes spin{to{transform:rotate(360deg)}}
+.state-demo{display:grid;grid-template-columns:auto 1fr;gap:var(--space-3) var(--space-4);
+  align-items:center}
+.state-demo dt{font-size:var(--text-overline);letter-spacing:var(--ls-overline);
+  text-transform:uppercase;color:var(--color-text-tertiary);font-weight:var(--weight-semibold)}
+.state-demo dd{margin:0}
+
+/* fields — brand sheet 5: soft tinted surface */
+.field{display:flex;flex-direction:column;gap:var(--gap-label-input);margin-bottom:var(--gap-field)}
+.field>label{font-size:var(--text-label);line-height:var(--lh-label);
+  letter-spacing:var(--ls-label);font-weight:var(--weight-medium);color:var(--color-text-secondary)}
+.inp{display:flex;align-items:center;gap:var(--space-3);
+  background:var(--color-surface-accent);
+  border:var(--border-1) solid var(--color-border-interactive);
+  border-radius:var(--radius-lg);padding:0 var(--space-4);min-height:var(--target-comfort);
+  transition:border-color var(--duration-fast),box-shadow var(--duration-fast)}
+.inp input{border:0;background:none;outline:none;flex:1;color:var(--color-text);
+  font-family:var(--font-sans);font-size:var(--text-input-min);min-width:0;padding:var(--space-3) 0}
+.inp svg{color:var(--color-text-tertiary);flex:none}
+.inp:focus-within{border-color:var(--color-focus);
+  box-shadow:0 0 0 var(--focus-width) var(--color-focus)}
+.inp.err{border-color:var(--color-error-solid);border-width:var(--border-2)}
+.inp.ok{border-color:var(--color-success-solid);border-width:var(--border-2)}
+.inp.dis{background:var(--color-surface-sunken);border-color:var(--color-border);
+  color:var(--color-text-disabled);cursor:not-allowed}
+.helper{font-size:var(--text-helper);line-height:var(--lh-helper);color:var(--color-text-tertiary)}
+.errmsg{font-size:var(--text-helper);line-height:var(--lh-helper);color:var(--color-error-text);
+  display:flex;gap:var(--space-1);align-items:center;font-weight:var(--weight-medium)}
+
+/* alerts */
+.alert{display:flex;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius-lg);
+  font-size:var(--text-body-sm);line-height:var(--lh-body-sm);align-items:flex-start;
+  border:var(--border-1) solid transparent}
+.alert svg{flex:none;margin-top:.15rem}
+/* the border is mixed FROM the alert's own text colour, so it tracks the theme.
+   Hardcoding the light 200-step put a near-white rule around every dark-mode
+   alert — loud, and the wrong hue once the fill inverted. */
+.alert-info{background:var(--color-info-bg);color:var(--color-info-text)}
+.alert-success{background:var(--color-success-bg);color:var(--color-success-text)}
+.alert-warning{background:var(--color-warning-bg);color:var(--color-warning-text)}
+.alert-danger{background:var(--color-error-bg);color:var(--color-error-text)}
+.alert-info,.alert-success,.alert-warning,.alert-danger{
+  border-color:color-mix(in srgb,currentColor 30%,transparent)}
+
+/* status tags — brand sheet 9 */
+.tag{display:inline-flex;align-items:center;gap:var(--space-2);
+  font-size:var(--text-helper);font-weight:var(--weight-semibold);
+  padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill);white-space:nowrap}
+.tag .dot{inline-size:.45rem;block-size:.45rem;border-radius:50%;flex:none}
+.t-draft{background:var(--color-neutral-bg);color:var(--color-neutral-text)}
+.t-draft .dot{background:var(--c-ink-500)}
+.t-pending{background:var(--color-warning-bg);color:var(--color-warning-text)}
+.t-pending .dot{background:var(--color-warning-solid)}
+.t-confirmed{background:var(--color-success-bg);color:var(--color-success-text)}
+.t-confirmed .dot{background:var(--color-success-solid)}
+.t-progress{background:var(--color-info-bg);color:var(--color-info-text)}
+.t-progress .dot{background:var(--color-info-solid)}
+.t-completed{background:var(--color-success-bg);color:var(--color-success-text)}
+.t-completed .dot{background:var(--color-success-solid)}
+.t-disputed{background:var(--color-surface-brand);color:var(--color-text-brand)}
+.t-disputed .dot{background:var(--color-action)}
+.t-cancelled{background:var(--color-neutral-bg);color:var(--color-neutral-text)}
+.t-cancelled .dot{background:var(--c-ink-600)}
+.t-refunded{background:var(--color-error-bg);color:var(--color-error-text)}
+.t-refunded .dot{background:var(--color-error-solid)}
+.t-blocked{background:var(--color-neutral-bg);color:var(--color-neutral-text)}
+.t-blocked .dot{background:var(--c-ink-700)}
+
+/* urgency */
+.urg{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-3) var(--space-4);
+  border-radius:var(--radius-lg);font-size:var(--text-helper);font-weight:var(--weight-semibold)}
+.urg b{font-size:var(--text-body-sm)}
+.u-safe{background:var(--color-urgency-safe-bg);color:var(--color-urgency-safe)}
+.u-caution{background:var(--color-urgency-caution-bg);color:var(--color-urgency-caution)}
+.u-urgent{background:var(--color-urgency-urgent-bg);color:var(--color-urgency-urgent)}
+.u-critical{background:var(--color-urgency-critical-bg);color:var(--color-urgency-critical)}
+.u-expired{background:var(--color-urgency-expired-bg);color:var(--color-urgency-expired)}
+
+/* timer card — brand sheet 9 */
+.timer{background:var(--color-surface-accent);border-radius:var(--radius-lg);
+  padding:var(--space-4);border:var(--border-1) solid var(--c-gold-200)}
+.timer .lbl{display:flex;gap:var(--space-2);align-items:center;
+  font-weight:var(--weight-bold);color:var(--color-accent-text);font-size:var(--text-body-sm)}
+.timer .ctx{font-size:var(--text-helper);color:var(--color-text-secondary);margin:var(--space-2) 0}
+.digits{display:flex;gap:var(--space-3);align-items:flex-end;margin-top:var(--space-2)}
+.digits .unit{display:flex;flex-direction:column;align-items:center;gap:2px}
+.digits .n{font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-size:var(--text-h3);font-weight:var(--weight-bold);color:var(--color-accent-text);line-height:1}
+.digits .u{font-size:var(--text-overline);letter-spacing:var(--ls-overline);
+  text-transform:uppercase;color:var(--color-text-tertiary);font-weight:var(--weight-semibold)}
+.digits .sep{font-family:var(--font-mono);font-size:var(--text-h3);
+  color:var(--color-text-tertiary);line-height:1;padding-bottom:1rem}
+
+/* price */
+.price dl{display:grid;grid-template-columns:1fr auto;gap:var(--space-2) var(--space-4);margin:0;
+  font-size:var(--text-body-sm)}
+.price dt{color:var(--color-text-secondary)}
+.price dt .sub{display:block;font-size:var(--text-helper);color:var(--color-text-tertiary)}
+.price dd{margin:0;text-align:right;font-family:var(--font-mono);
+  font-variant-numeric:tabular-nums;color:var(--color-text)}
+.price .rule{grid-column:1/-1;border-top:var(--border-1) solid var(--color-border);margin:var(--space-1) 0}
+.infobtn{border:var(--border-1) solid var(--color-border-interactive);background:var(--color-surface);
+  color:var(--color-text-secondary);inline-size:1.15rem;block-size:1.15rem;border-radius:50%;
+  font-size:.65rem;line-height:1;cursor:help;padding:0;margin-left:var(--space-1);
+  display:inline-grid;place-items:center;vertical-align:1px;font-weight:var(--weight-bold)}
+
+/* timeline — brand sheet 10, rebuilt as a drawn rail
+   One continuous rail runs behind the markers: a dashed track for what has not
+   happened yet, and an ink→gold fill drawn over it for what has. The fill is
+   the only thing that moves at rest, so "where am I" is answerable at a glance
+   without reading a single date. */
+.tl-wrap{--tl-x:1.05rem;position:relative}
+.tl{list-style:none;margin:0;padding:0;font-size:var(--text-body-sm)}
+/* the future: a dashed track */
+.tl-track,.tl-fill{position:absolute;inset-inline-start:var(--tl-x);inline-size:2px;
+  transform:translateX(-50%);border-radius:var(--radius-pill);pointer-events:none}
+.tl-track{inset-block:1.55rem;
+  background:repeating-linear-gradient(180deg,
+    var(--color-border-interactive) 0 5px,transparent 5px 11px)}
+/* the past: a drawn gradient, height set from the last completed marker */
+.tl-fill{inset-block-start:1.55rem;block-size:var(--tl-progress,0px);
+  background:linear-gradient(180deg,var(--color-action),var(--color-accent-solid));
+  transform:translateX(-50%) scaleY(1);transform-origin:top}
+/* the comet: one pulse that runs the drawn section, then rests */
+.tl-comet{position:absolute;inset-inline-start:var(--tl-x);inset-block-start:1.55rem;
+  inline-size:.45rem;block-size:.45rem;border-radius:50%;pointer-events:none;
+  background:var(--color-accent-solid);
+  box-shadow:0 0 10px 3px color-mix(in srgb,var(--color-accent-solid) 55%,transparent);
+  transform:translate(-50%,-50%);opacity:0}
+
+.tl li{display:grid;grid-template-columns:2.1rem minmax(0,1fr) auto;gap:var(--space-3);
+  align-items:start;padding:var(--space-3) 0;position:relative}
+.tl .mk{inline-size:2.1rem;block-size:2.1rem;border-radius:50%;flex:none;
+  display:grid;place-items:center;position:relative;z-index:1;
+  border:2px solid var(--color-border-interactive);background:var(--color-surface);
+  color:var(--color-text-tertiary);box-shadow:0 0 0 4px var(--color-surface)}
+.tl .mk svg{inline-size:1.05rem;block-size:1.05rem}
+.tl .mk .tick{fill:none;stroke:currentColor;stroke-width:2.6;
+  stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:0}
+.tl .done .mk{background:var(--color-action);border-color:var(--color-action);
+  color:var(--color-on-action)}
+.tl .now .mk{background:var(--color-accent-solid);border-color:var(--color-accent-solid);
+  color:var(--color-on-accent)}
+.tl .next .mk{border-style:dashed;background:var(--color-surface)}
+.tl-body{display:flex;flex-direction:column;gap:2px;min-inline-size:0;padding-block-start:.15rem}
+.tl-body b{font-weight:var(--weight-bold)}
+.tl .next .tl-body b{font-weight:var(--weight-semibold);color:var(--color-text-secondary)}
+.tl-when{font-family:var(--font-mono);font-size:var(--text-helper);
+  font-variant-numeric:tabular-nums;color:var(--color-text-tertiary)}
+.tl-side{display:flex;flex-direction:column;align-items:flex-end;gap:var(--space-1);
+  padding-block-start:.15rem}
+.tl .amt{font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-weight:var(--weight-bold);font-size:var(--text-body);letter-spacing:-.02em}
+/* the live node carries the countdown, so the urgent number sits ON the step it
+   belongs to rather than in a separate widget elsewhere on the page */
+.tl-chip{display:inline-flex;align-items:center;gap:var(--space-1);
+  font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-size:var(--text-helper);font-weight:var(--weight-bold);
+  color:var(--color-accent-text);background:var(--color-accent-subtle);
+  border:var(--border-1) solid color-mix(in srgb,var(--color-accent-solid) 40%,transparent);
+  padding:2px var(--space-2);border-radius:var(--radius-pill)}
+.tl .next{color:var(--color-text-tertiary)}
+.tl-head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3)}
+.tl-replay{display:inline-flex;align-items:center;gap:var(--space-2);border:0;background:none;
+  font:inherit;font-size:var(--text-helper);font-weight:var(--weight-semibold);
+  color:var(--color-text-brand);cursor:pointer;padding:var(--space-1) var(--space-2);
+  border-radius:var(--radius-pill);
+  transition:background var(--duration-fast),transform var(--duration-fast) var(--ease-spring)}
+.tl-replay:hover{background:var(--color-action-subtle)}
+.tl-replay:active{transform:scale(.94)}
+.tl-replay svg{inline-size:14px;block-size:14px}
+.tl-replay:focus-visible{outline:var(--focus-width) solid var(--color-focus);
+  outline-offset:var(--focus-offset)}
+
+
+/* stepper */
+/* overflow-x:auto also clips the block axis, which was shaving the first and
+   last rings and cutting the live node's halo (it scales to 1.4). The scroller
+   therefore carries its own padding, pulled back with a negative margin so the
+   row still lines up with the card's content edge. */
+.stepper{display:flex;align-items:center;gap:0;overflow-x:auto;
+  padding:14px 12px var(--space-2);margin:-14px -12px 0;
+  scrollbar-width:thin;scroll-padding-inline:12px}
+.stepper .st{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);
+  min-width:5.5rem;flex:none;text-align:center}
+.stepper .ring{inline-size:2.25rem;block-size:2.25rem;flex:none;border-radius:50%;display:grid;
+  place-items:center;border:2px solid var(--color-border);background:var(--color-surface);
+  color:var(--color-text-tertiary)}
+.stepper .st.done .ring{background:var(--color-action);border-color:var(--color-action);color:var(--color-on-action)}
+.stepper .st.now .ring{border-color:var(--color-accent-solid);background:var(--color-accent-solid);color:var(--color-on-accent)}
+.stepper .cap{font-size:var(--text-helper);font-weight:var(--weight-semibold)}
+.stepper .bar{block-size:2px;border-radius:var(--radius-pill);background:color-mix(in srgb,var(--color-action) 22%,transparent);flex:1;min-inline-size:1rem;margin-block-start:-1.4rem}
+.stepper .bar.done{background:var(--color-action)}
+
+/* reviews — brand sheet 10 */
+.ratebig{font-family:var(--font-display);font-size:var(--text-h1);line-height:1;
+  color:var(--color-text-brand)}
+.stars{color:var(--color-action);letter-spacing:2px}
+.distrow{display:grid;grid-template-columns:2.5rem 1fr 2.5rem;gap:var(--space-3);
+  align-items:center;font-size:var(--text-helper)}
+.distbar{block-size:.5rem;background:var(--color-surface-sunken);border-radius:var(--radius-pill);overflow:hidden}
+.distbar i{display:block;block-size:100%;background:var(--color-action)}
+
+/* skeleton */
+.sk{background:var(--color-skeleton);border-radius:var(--radius-sm);
+  animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.empty{text-align:center;padding:var(--space-8) var(--space-4);
+  border:var(--border-1) dashed var(--color-border-interactive);
+  border-radius:var(--radius-lg);background:var(--color-surface)}
+.empty p{margin-left:auto;margin-right:auto;color:var(--color-text-secondary);
+  font-size:var(--text-body-sm);max-width:36ch}
+
+/* type specimen */
+.type-row{display:grid;grid-template-columns:auto 1fr;gap:var(--space-4);align-items:baseline;
+  padding:var(--space-3) 0;border-bottom:var(--border-1) solid var(--color-border-subtle)}
+.type-row:last-child{border-bottom:0}
+.type-row .tk{font-family:var(--font-mono);font-size:var(--text-helper);
+  color:var(--color-text-tertiary);white-space:nowrap;min-width:7rem}
+.spacer-row{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-2) 0}
+.spacer-bar{background:var(--color-accent);block-size:.75rem;border-radius:2px}
+.elev{padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface);
+  font-size:var(--text-helper);color:var(--color-text-secondary);text-align:center;
+  border:var(--border-1) solid var(--color-border-subtle)}
+.logo-tile{display:grid;place-items:center;padding:var(--space-6);
+  border-radius:var(--radius-lg);border:var(--border-1) solid var(--color-border-subtle);
+  background:var(--color-surface);gap:var(--space-3);text-align:center}
+
+/* ==========================================================================
+   LOGO — real brand assets (assets/Complete Logo *.svg)
+   Fills are themable so the approved reversed lockup works on dark grounds.
+   ========================================================================== */
+:root{ --logo-word:#040403; --logo-accent:#BB8F3F; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --logo-word:#F7F6F3; --logo-accent:#BB8F3F; } }
+:root[data-theme="dark"]{ --logo-word:#F7F6F3; --logo-accent:#BB8F3F; }
+.logo{display:block;height:auto}
+/* Reversed lockup. The sparkle stays brand gold on every ground — it is the
+   one element that never re-tokenises, because it IS the brand. */
+.on-ink{--logo-word:#F7F6F3;--logo-accent:#BB8F3F}
+
+/* ==========================================================================
+   CTA SYSTEM
+   Primary/secondary anatomy after SharpLink's split button (label block +
+   separate accent chip, vertical label swap on hover). Tertiary after
+   State of AI Design's clipped underline-wipe text CTA. Both rebuilt on
+   Bachi tokens — capsule geometry per brand sheet 4, ink acts, gold accents.
+
+   The clip containers take a FIXED block-size (never min-block-size) — the
+   track holds two stacked copies, so a minimum would let the container grow
+   to fit both and show the duplicate instead of hiding it.
+   ========================================================================== */
+.cta{--cta-h:var(--btn-h-lg);
+  display:inline-flex;align-items:center;gap:3px;text-decoration:none;
+  font-family:var(--font-sans);font-size:var(--text-button);line-height:1;
+  font-weight:var(--weight-semibold);letter-spacing:var(--ls-button);
+  background:none;border:0;padding:0;cursor:pointer;
+  -webkit-user-select:none;user-select:none}
+.cta:focus-visible{outline:none}
+.cta:focus-visible .cta-label,.cta:focus-visible .cta-chip{
+  outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
+
+/* label block — fixed-height clip window over a two-copy track */
+.cta-label{position:relative;overflow:hidden;display:flex;flex-direction:column;
+  border-radius:var(--radius-pill);block-size:var(--cta-h);padding:0 var(--space-6);flex:none;
+  transition:background var(--duration-normal) var(--ease-standard),
+             box-shadow var(--duration-normal) var(--ease-standard),
+             color var(--duration-normal) var(--ease-standard)}
+.cta-label>span{display:flex;align-items:center;justify-content:center;
+  block-size:var(--cta-h);flex:none;white-space:nowrap;
+  transition:transform var(--duration-slow) var(--ease-standard)}
+.cta:hover .cta-label>span,.cta:focus-visible .cta-label>span{transform:translateY(-100%)}
+
+/* accent chip — same clip rule, arrow staggered 70ms behind the label */
+.cta-chip{position:relative;overflow:hidden;display:flex;flex-direction:column;
+  border-radius:var(--radius-pill);block-size:var(--cta-h);inline-size:var(--cta-h);flex:none;
+  transition:background var(--duration-normal) var(--ease-standard),
+             inline-size var(--duration-slow) var(--ease-standard),
+             box-shadow var(--duration-normal) var(--ease-standard)}
+.cta-chip>span{display:flex;align-items:center;justify-content:center;
+  block-size:var(--cta-h);flex:none;
+  transition:transform var(--duration-slow) var(--ease-standard) 70ms}
+.cta:hover .cta-chip>span,.cta:focus-visible .cta-chip>span{transform:translateY(-100%)}
+.cta:hover .cta-chip,.cta:focus-visible .cta-chip{inline-size:calc(var(--cta-h) + var(--space-3))}
+.cta-chip svg{inline-size:18px;block-size:18px}
+
+/* primary — ink label, gold chip. The chip glyph is INK, never white: an arrow
+   is a graphical object and needs 3:1, and white on gold-500 is 1.85:1. Ink on
+   gold-500 is 6.95:1. This is the gold rule showing up in a real component. */
+.cta-primary .cta-label{background:var(--color-action);color:var(--color-on-action)}
+.cta-primary .cta-chip{background:var(--c-gold-500);color:var(--c-ink-950)}
+.cta-primary:hover .cta-label{background:var(--color-action-hover);box-shadow:var(--glow-gold)}
+.cta-primary:active .cta-label,.cta-primary:active .cta-chip{transform:translateY(1px)}
+
+/* secondary — outlined label, tinted chip. Same anatomy so the pair reads as a set. */
+.cta-secondary .cta-label{background:transparent;color:var(--color-text-brand);
+  box-shadow:inset 0 0 0 var(--border-2) var(--color-action)}
+.cta-secondary .cta-chip{background:var(--color-action-subtle);color:var(--color-text-brand);
+  box-shadow:inset 0 0 0 var(--border-2) var(--color-action)}
+.cta-secondary:hover .cta-label{background:var(--color-action-subtle)}
+.cta-secondary:hover .cta-chip{background:var(--color-action);color:var(--color-on-action)}
+.cta-secondary:active .cta-label,.cta-secondary:active .cta-chip{transform:translateY(1px)}
+
+/* destructive — error ramp, no sparkle, no gold, no glow. Gold is celebratory;
+   it must never appear on the control that cancels a booking. */
+.cta-danger .cta-label{background:var(--color-danger-solid);color:var(--color-on-danger)}
+.cta-danger .cta-chip{background:var(--c-error-900);color:#FFFFFF}
+.cta-danger:hover .cta-label{background:var(--c-error-900);color:#FFFFFF}
+
+/* sizes — one custom property drives container and track together */
+.cta-md{--cta-h:var(--btn-h-md)}
+.cta-md .cta-label{padding:0 var(--space-5)}
+.cta-sm{--cta-h:var(--btn-h-sm)}
+.cta-sm .cta-label{padding:0 var(--space-4);font-size:var(--text-helper)}
+.cta-sm .cta-chip svg{inline-size:15px;block-size:15px}
+
+/* disabled */
+.cta[aria-disabled="true"]{pointer-events:none}
+.cta[aria-disabled="true"] .cta-label,.cta[aria-disabled="true"] .cta-chip{
+  background:var(--color-surface-sunken);color:var(--color-text-disabled);box-shadow:none}
+.cta[aria-disabled="true"] .cta-label>span,.cta[aria-disabled="true"] .cta-chip>span{transform:none}
+
+/* loading — the label stays readable; the chip carries the spinner */
+.cta.is-loading{pointer-events:none}
+.cta.is-loading .cta-chip svg{display:none}
+.cta.is-loading .cta-chip>span:first-child::after{content:"";inline-size:16px;block-size:16px;
+  border-radius:50%;border:2px solid currentColor;border-top-color:transparent;
+  animation:spin .7s linear infinite}
+
+/* ---- tertiary: clipped label + two-stage underline wipe ---- */
+.cta-text{--tw-lh:1.35;
+  display:inline-flex;align-items:center;gap:var(--space-2);
+  font-family:var(--font-sans);font-size:var(--text-button);
+  font-weight:var(--weight-semibold);letter-spacing:var(--ls-button);
+  color:var(--color-text-brand);text-decoration:none;background:none;border:0;
+  padding:var(--space-2) 0;cursor:pointer;position:relative}
+/* fixed-height window, same rule as the buttons */
+.cta-text .tw{position:relative;overflow:hidden;display:flex;flex-direction:column;
+  block-size:calc(var(--tw-lh)*1em);line-height:var(--tw-lh)}
+.cta-text .tw>span{flex:none;white-space:nowrap;block-size:calc(var(--tw-lh)*1em);
+  transition:transform var(--duration-slow) var(--ease-standard)}
+.cta-text:hover .tw>span,.cta-text:focus-visible .tw>span{transform:translateY(-100%)}
+/* the resting rule wipes out to the right; a second wipes in from the left behind it */
+.cta-text .tw::after,.cta-text .tw::before{content:"";position:absolute;
+  inset-inline:0;inset-block-end:0;block-size:1.5px;background:currentColor}
+.cta-text .tw::after{transform-origin:right;transform:scaleX(1);
+  transition:transform var(--duration-normal) var(--ease-exit)}
+.cta-text .tw::before{transform-origin:left;transform:scaleX(0);
+  transition:transform var(--duration-normal) var(--ease-entrance) 140ms}
+.cta-text:hover .tw::after,.cta-text:focus-visible .tw::after{transform:scaleX(0)}
+.cta-text:hover .tw::before,.cta-text:focus-visible .tw::before{transform:scaleX(1)}
+.cta-text svg{inline-size:16px;block-size:16px;flex:none;
+  transition:transform var(--duration-normal) var(--ease-standard)}
+.cta-text:hover svg,.cta-text:focus-visible svg{transform:translateX(4px)}
+.cta-text.on-accent{color:var(--color-accent-text)}
+
+@media (prefers-reduced-motion:reduce){
+  .cta-label>span,.cta-chip>span,.cta-text .tw>span,
+  .cta-text .tw::before,.cta-text .tw::after,.cta-text svg,.cta-chip{transition:none!important}
+  .cta:hover .cta-label>span,.cta:hover .cta-chip>span,.cta-text:hover .tw>span{transform:none}
+  .cta-text:hover .tw::after{transform:scaleX(1)}
+  .cta-text:hover .tw::before{transform:scaleX(0)}
+}
+
+/* ==========================================================================
+   FORM FIELDS — the LEDGER RAIL
+   Bachi is a money product: every other component in this system is a receipt,
+   a payout line, a price breakdown. The field is built from the same material.
+
+   The control splits into a tinted LEADING RAIL (icon + printed label + unit)
+   and a VALUE ZONE. The label is printed into the rail and never moves, never
+   scales, never impersonates the placeholder. That removes the whole class of
+   floating-label problems in one move:
+     · the label stays readable at all times, including mid-typing — the reason
+       accessibility-minded teams keep abandoning floating labels
+     · nothing animates into a 1px gap, so nothing can drift out of one
+     · the placeholder is freed to do its real job, showing FORMAT ("SO14 3QT")
+       instead of duplicating the label
+     · the rail has somewhere to put a prefix, a unit or a counter, which a
+       floating label does not
+   The rail's leading edge doubles as a validation bar: it fills as the value
+   becomes valid, so state reads from the gutter — in colour AND in position —
+   before the helper text is reached.
+   ========================================================================== */
+.f{margin-bottom:var(--gap-field);container-type:inline-size}
+.fld{--rail-w:10rem;--fld-pad:var(--space-4);
+  position:relative;display:grid;
+  grid-template-columns:var(--rail-w) minmax(0,1fr) auto;
+  align-items:stretch;min-block-size:3.5rem;
+  border-radius:var(--radius-lg);background:var(--color-surface);
+  border:var(--border-1) solid var(--color-border-interactive);
+  overflow:hidden;
+  transition:border-color var(--duration-fast) var(--ease-standard),
+             box-shadow var(--duration-fast) var(--ease-standard),
+             transform var(--duration-normal) var(--ease-spring-soft)}
+.fld:hover{border-color:var(--color-action);transform:translateY(-1px)}
+.fld:focus-within{border-color:var(--color-focus);transform:translateY(-1px);
+  box-shadow:inset 0 0 0 1px var(--color-focus),
+             0 0 0 3px color-mix(in srgb,var(--color-focus) 18%,transparent)}
+
+/* --- the rail --- */
+.fld-rail{display:flex;align-items:center;gap:var(--space-3);
+  padding-inline:var(--fld-pad);min-inline-size:0;position:relative;
+  background:var(--color-surface-brand);
+  border-inline-end:var(--border-1) solid var(--color-border);
+  transition:background var(--duration-normal) var(--ease-standard)}
+.fld:hover .fld-rail,.fld:focus-within .fld-rail{background:var(--color-action-subtle)}
+/* validation bar — gutter edge, grows from the bottom */
+.fld-rail::before{content:"";position:absolute;inset-inline-start:0;inset-block:0;
+  inline-size:3px;background:var(--color-accent-solid);
+  transform:scaleY(0);transform-origin:bottom;
+  transition:transform var(--duration-normal) var(--ease-spring-soft),
+             background var(--duration-fast) var(--ease-standard)}
+.fld:focus-within .fld-rail::before{transform:scaleY(.45)}
+.fld.is-ok .fld-rail::before{transform:scaleY(1);background:var(--color-success-solid)}
+.fld.is-err .fld-rail::before{transform:scaleY(1);background:var(--color-error-solid)}
+.fld-ico{flex:none;display:grid;place-items:center;color:var(--color-text-brand);
+  transition:transform var(--duration-normal) var(--ease-spring),
+             color var(--duration-fast) var(--ease-standard)}
+.fld:focus-within .fld-ico{transform:scale(1.12)}
+.fld-lab{min-inline-size:0;font-size:var(--text-overline);
+  letter-spacing:var(--ls-overline);text-transform:uppercase;
+  font-weight:var(--weight-semibold);color:var(--color-text-brand);
+  line-height:1.2;overflow-wrap:anywhere;cursor:pointer}
+.fld-lab .req{color:var(--color-accent-text);margin-inline-start:2px}
+/* rail sub-line: unit, format hint, "optional" — printed under the label */
+.fld-sub{display:block;font-size:10px;letter-spacing:.04em;text-transform:none;
+  font-weight:var(--weight-regular);color:var(--color-text-tertiary);
+  font-family:var(--font-mono);margin-block-start:2px}
+
+/* --- the value zone --- */
+.fld-main{display:flex;align-items:center;gap:var(--space-2);min-inline-size:0;
+  padding-inline:var(--fld-pad);position:relative}
+.fld-pre,.fld-unit{flex:none;font-family:var(--font-mono);
+  font-size:var(--text-body-sm);color:var(--color-text-tertiary)}
+.fld-in{flex:1;min-inline-size:0;border:0;background:none;outline:none;
+  font-family:var(--font-sans);font-size:var(--text-input-min);color:var(--color-text);
+  caret-color:var(--color-accent-solid);
+  padding-block:var(--space-4);padding-inline:0;line-height:1.5}
+.fld-in::placeholder{color:var(--color-text-disabled)}
+.fld-in.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  letter-spacing:.01em}
+textarea.fld-in{resize:vertical;min-block-size:5rem}
+select.fld-in{appearance:none;cursor:pointer}
+/* gold wipe under the value zone on focus — the only motion left in the field */
+.fld-main::after{content:"";position:absolute;inset-inline:0;inset-block-end:0;
+  block-size:2px;background:var(--color-accent-solid);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform var(--duration-normal) var(--ease-standard)}
+.fld:focus-within .fld-main::after{transform:scaleX(1)}
+
+/* --- trailing slot --- */
+.fld-tail{display:flex;align-items:center;gap:var(--space-1);
+  padding-inline-end:var(--space-2)}
+.fld-act{flex:none;display:inline-grid;place-items:center;
+  inline-size:2.25rem;block-size:2.25rem;border-radius:var(--radius-pill);
+  border:0;background:none;color:var(--color-text-tertiary);cursor:pointer;
+  transition:background var(--duration-fast),color var(--duration-fast),
+             transform var(--duration-fast) var(--ease-spring)}
+.fld-act:hover{background:var(--color-action-subtle);color:var(--color-text-brand);
+  transform:scale(1.08)}
+.fld-act:focus-visible{outline:var(--focus-width) solid var(--color-focus);
+  outline-offset:-2px}
+/* state glyph — lives in the tail, so ok/err/neutral never reflow the field */
+.fld-flag{flex:none;display:none;place-items:center;inline-size:1.5rem;block-size:1.5rem;
+  border-radius:50%;margin-inline-end:var(--space-1)}
+.fld.is-ok .fld-flag,.fld.is-err .fld-flag{display:grid}
+.fld.is-ok .fld-flag{background:var(--color-success-solid);color:var(--color-on-success)}
+.fld.is-err .fld-flag{background:var(--color-error-solid);color:var(--color-on-error)}
+.fld-count{font-family:var(--font-mono);font-size:var(--text-helper);
+  font-variant-numeric:tabular-nums;color:var(--color-text-tertiary);
+  padding-inline-end:var(--space-2)}
+.fld-count.over{color:var(--color-error-text);font-weight:var(--weight-bold)}
+
+/* --- validity + disabled: the rail carries the state, not a moving chip --- */
+.fld.is-err{border-color:var(--color-error-solid);
+  box-shadow:inset 0 0 0 1px var(--color-error-solid)}
+.fld.is-err .fld-rail{background:var(--color-error-bg)}
+.fld.is-err .fld-lab,.fld.is-err .fld-ico{color:var(--color-error-text)}
+.fld.is-ok{border-color:var(--color-success-solid);
+  box-shadow:inset 0 0 0 1px var(--color-success-solid)}
+.fld.is-ok .fld-rail{background:var(--color-success-bg)}
+.fld.is-ok .fld-lab,.fld.is-ok .fld-ico{color:var(--color-success-text)}
+.fld.is-dis{border-style:dashed;border-color:var(--color-border);
+  background:var(--color-neutral-bg);cursor:not-allowed}
+.fld.is-dis:hover{transform:none;border-color:var(--color-border)}
+.fld.is-dis .fld-rail{background:var(--color-neutral-bg);
+  border-inline-end-style:dashed}
+.fld.is-dis .fld-lab,.fld.is-dis .fld-ico,.fld.is-dis .fld-in{
+  color:var(--color-text-disabled)}
+.fld.is-dis .fld-in{-webkit-text-fill-color:var(--color-text-disabled)}
+
+/* --- variants --- */
+.fld.ta{align-items:start}
+.fld.ta .fld-rail{align-items:flex-start;flex-direction:column;
+  padding-block:var(--space-4);gap:var(--space-2)}
+.fld.wide{--rail-w:11.5rem}
+.fld.tight{--rail-w:7rem}
+/* solo: no printed label (search, inline filters) — rail shrinks to the icon */
+.fld.solo{--rail-w:3.25rem}
+.fld.solo .fld-rail{justify-content:center;padding-inline:0}
+.fld.solo .fld-lab{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap}
+
+.f-msg{display:flex;gap:var(--space-1);align-items:center;margin-top:var(--space-2);
+  padding-inline:var(--space-3);font-size:var(--text-helper);color:var(--color-text-tertiary)}
+.f-msg.err{color:var(--color-error-text);font-weight:var(--weight-medium)}
+.f-msg.ok{color:var(--color-success-text);font-weight:var(--weight-medium)}
+
+/* Narrow CONTAINERS, not narrow viewports: a field in a half-width card on a
+   desktop is exactly as cramped as one on a phone, and a viewport media query
+   cannot see that. Below 26rem of container the rail rotates to sit above the
+   value; same anatomy, one axis turned. */
+@container (max-width:26rem){
+  .fld{grid-template-columns:minmax(0,1fr) auto}
+  .fld-rail{grid-column:1/-1;padding-block:var(--space-2);
+    border-inline-end:0;border-block-end:var(--border-1) solid var(--color-border)}
+  .fld-rail::before{inset-block:auto 0;inset-inline:0;block-size:3px;inline-size:auto;
+    transform:scaleX(0);transform-origin:left}
+  .fld:focus-within .fld-rail::before{transform:scaleX(.45)}
+  .fld.is-ok .fld-rail::before,.fld.is-err .fld-rail::before{transform:scaleX(1)}
+  .fld.ta .fld-rail{flex-direction:row;align-items:center;padding-block:var(--space-2)}
+  .fld-sub{display:inline;margin-inline-start:var(--space-2)}
+}
+/* Fallback for engines without container queries: the viewport rule still
+   catches the phone case, which is the one that matters most. */
+@supports not (container-type:inline-size){
+  @media (max-width:34rem){
+    .fld{grid-template-columns:minmax(0,1fr) auto}
+    .fld-rail{grid-column:1/-1;padding-block:var(--space-2);
+      border-inline-end:0;border-block-end:var(--border-1) solid var(--color-border)}
+    .fld-rail::before{inset-block:auto 0;inset-inline:0;block-size:3px;inline-size:auto;
+      transform:scaleX(0);transform-origin:left}
+    .fld:focus-within .fld-rail::before{transform:scaleX(.45)}
+    .fld.is-ok .fld-rail::before,.fld.is-err .fld-rail::before{transform:scaleX(1)}
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .fld,.fld-rail,.fld-rail::before,.fld-ico,.fld-main::after,.fld-act{
+    transition:none!important}
+  .fld:hover,.fld:focus-within{transform:none}
+}
+
+/* ==========================================================================
+   CHECKBOX & RADIO
+   ========================================================================== */
+.ctrl{display:inline-flex;align-items:flex-start;gap:var(--space-3);cursor:pointer;
+  padding-block:var(--space-2);min-block-size:var(--target-comfort);
+  font-size:var(--text-body-sm);line-height:1.5}
+.ctrl input{position:absolute;opacity:0;inline-size:1px;block-size:1px;pointer-events:none}
+.bx{inline-size:1.35rem;block-size:1.35rem;flex:none;margin-block-start:.1rem;
+  border:var(--border-2) solid var(--color-border-interactive);
+  background:var(--color-surface);display:grid;place-items:center;position:relative;
+  transition:background var(--duration-fast) var(--ease-standard),
+             border-color var(--duration-fast) var(--ease-standard),
+             box-shadow var(--duration-fast) var(--ease-standard),
+             transform var(--duration-fast) var(--ease-standard)}
+.bx.sq{border-radius:var(--radius-sm)}
+.bx.rd{border-radius:var(--radius-pill)}
+.ctrl:hover .bx,.pick:hover .bx{border-color:var(--color-action);
+  box-shadow:0 0 0 4px var(--color-action-subtle)}
+.ctrl:active .bx,.pick:active .bx{transform:scale(.92)}
+.ctrl input:focus-visible+.bx{outline:var(--focus-width) solid var(--color-focus);
+  outline-offset:2px}
+/* checkbox tick — drawn, then revealed by stroke-dashoffset */
+.bx svg{inline-size:.85rem;block-size:.85rem;color:var(--color-on-action)}
+.bx svg path{stroke-dasharray:22;stroke-dashoffset:22;
+  transition:stroke-dashoffset var(--duration-normal) var(--ease-standard)}
+.ctrl input:checked+.bx,.pick input:checked+.bx{background:var(--color-action);border-color:var(--color-action)}
+.ctrl input:checked+.bx svg path{stroke-dashoffset:0}
+/* indeterminate */
+.ctrl input:indeterminate+.bx{background:var(--color-action);border-color:var(--color-action)}
+.ctrl input:indeterminate+.bx::after{content:"";inline-size:.6rem;block-size:2px;
+  border-radius:1px;background:var(--color-on-action);position:absolute}
+.ctrl input:indeterminate+.bx svg{opacity:0}
+/* radio dot */
+.bx.rd::before{content:"";inline-size:.62rem;block-size:.62rem;border-radius:50%;
+  background:var(--color-action);transform:scale(0);
+  transition:transform var(--duration-normal) var(--ease-standard)}
+.ctrl input:checked+.bx.rd,.pick input:checked+.bx.rd{background:var(--color-surface);border-color:var(--color-action)}
+.ctrl input:checked+.bx.rd::before,.pick input:checked+.bx.rd::before{transform:scale(1)}
+/* disabled */
+.ctrl input:disabled+.bx{background:var(--color-surface-sunken);
+  border-color:var(--color-border);cursor:not-allowed}
+.ctrl input:disabled+.bx svg{color:var(--color-text-disabled)}
+.ctrl:has(input:disabled){cursor:not-allowed;color:var(--color-text-disabled)}
+.ctrl:has(input:disabled):hover .bx{box-shadow:none;border-color:var(--color-border)}
+.lbl b{display:block;font-weight:var(--weight-semibold)}
+.lbl span{display:block;font-size:var(--text-helper);color:var(--color-text-tertiary)}
+
+/* selectable card — package pickers */
+.pick{position:relative;display:flex;gap:var(--space-3);align-items:flex-start;
+  padding:var(--space-4);border-radius:var(--radius-lg);cursor:pointer;
+  border:var(--border-2) solid var(--color-border-subtle);background:var(--color-surface);
+  transition:border-color var(--duration-fast) var(--ease-standard),
+             background var(--duration-fast) var(--ease-standard),
+             box-shadow var(--duration-fast) var(--ease-standard)}
+.pick:hover{border-color:var(--color-action);box-shadow:var(--elevation-2)}
+.pick:has(input:checked){border-color:var(--color-action);
+  background:var(--color-action-subtle)}
+.pick:has(input:focus-visible){outline:var(--focus-width) solid var(--color-focus);
+  outline-offset:2px}
+.pick .lbl{flex:1;min-inline-size:0}
+.pick .bx{margin-block-start:.15rem}
+.pick .price{margin-inline-start:auto;font-family:var(--font-mono);
+  font-variant-numeric:tabular-nums;font-weight:var(--weight-bold);flex:none}
+
+/* ==========================================================================
+   TOGGLE — iOS 26 (Liquid Glass), measured against the real control
+   Correcting the previous build, which claimed iOS 26 and shipped neither:
+     · the knob is a CIRCLE at rest (27 of 31pt track height, 87%). It becomes
+       a capsule ONLY while pressed or dragged, and it leans into the travel
+       direction. A permanently-capsule knob is not an iOS switch at all.
+     · the track is a MATERIAL: translucent fill, a specular hairline on the
+       top edge, a hairline ring on the outside. Not a flat swatch.
+     · the knob carries one soft shadow plus a sub-pixel contact ring, and it
+       settles on a spring — iOS controls overshoot, they never stop dead.
+     · the ON fill lights from the inside (inset sheen), the OFF fill does not.
+   Geometry is scaled from 51x31pt: 3.25rem x 2rem track, 1.75rem knob,
+   0.125rem inset, 20px of travel.
+   ========================================================================== */
+.tog{display:inline-flex;align-items:center;gap:var(--space-3);cursor:pointer;
+  font-size:var(--text-body-sm);min-block-size:var(--target-comfort)}
+.tog input{position:absolute;opacity:0;inline-size:1px;block-size:1px;pointer-events:none}
+.tog .tr{--tog-h:2rem;--tog-w:3.25rem;--tog-pad:.125rem;
+  --knob:calc(var(--tog-h) - var(--tog-pad)*2);          /* circle at rest    */
+  --knob-squish:.34rem;                                  /* press elongation  */
+  --travel:calc(var(--tog-w) - var(--knob) - var(--tog-pad)*2);
+  inline-size:var(--tog-w);block-size:var(--tog-h);flex:none;position:relative;
+  border-radius:var(--radius-pill);background:var(--switch-off-track);
+  /* material, not swatch: outside hairline ring (WCAG 1.4.11 needs 3:1 on the
+     control boundary) + inside specular line along the top edge */
+  box-shadow:inset 0 0 0 1px var(--switch-off-ring),
+             inset 0 1px 0 rgb(255 255 255/.28),
+             inset 0 -1px 0 rgb(15 17 17/.06);
+  transition:background var(--duration-normal) var(--ease-standard),
+             box-shadow var(--duration-fast) var(--ease-standard)}
+/* knob */
+.tog .tr::after{content:"";position:absolute;
+  inset-block-start:var(--tog-pad);inset-inline-start:var(--tog-pad);
+  inline-size:var(--knob);block-size:var(--knob);
+  border-radius:var(--radius-pill);background:var(--switch-off-knob);
+  box-shadow:0 2px 5px -1px rgb(15 17 17/.28),
+             0 0 0 .5px rgb(15 17 17/.06),
+             inset 0 1px 0 rgb(255 255 255/.5);
+  transition:transform var(--duration-normal) var(--ease-spring),
+             inline-size var(--duration-fast) var(--ease-spring),
+             background var(--duration-normal) var(--ease-standard)}
+/* ON — ink fill in light, gold in dark, lit from inside */
+.tog input:checked+.tr{background:var(--color-action);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--color-action) 74%,#000),
+             inset 0 1px 0 rgb(255 255 255/.22),
+             inset 0 -2px 4px rgb(255 255 255/.10)}
+/* the knob takes the ON fill's paired glyph colour, so it stays legible on a
+   light track in dark mode where a white knob would vanish */
+.tog input:checked+.tr::after{background:var(--color-on-action);
+  transform:translateX(var(--travel))}
+.tog:hover .tr{box-shadow:inset 0 0 0 1px var(--color-action),
+                          inset 0 1px 0 rgb(255 255 255/.28),
+                          0 0 0 4px var(--color-action-subtle)}
+.tog:hover input:checked+.tr{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--color-action) 74%,#000),
+             inset 0 1px 0 rgb(255 255 255/.22),
+             0 0 0 4px var(--color-action-subtle)}
+/* press — the knob elongates INTO the direction it would travel, then springs
+   back to a circle on release. Off leans right, on leans left. */
+.tog:active .tr::after{inline-size:calc(var(--knob) + var(--knob-squish))}
+.tog:active input:checked+.tr::after{
+  transform:translateX(calc(var(--travel) - var(--knob-squish)))}
+.tog input:focus-visible+.tr{outline:var(--focus-width) solid var(--color-focus);
+  outline-offset:3px}
+.tog input:disabled+.tr{background:var(--color-surface-sunken);cursor:not-allowed;
+  box-shadow:inset 0 0 0 1px var(--color-border)}
+.tog input:disabled+.tr::after{box-shadow:none;background:var(--color-border)}
+.tog:has(input:disabled){cursor:not-allowed;color:var(--color-text-disabled)}
+.tog:has(input:disabled):hover .tr{box-shadow:inset 0 0 0 1px var(--color-border)}
+/* size variant for dense rows */
+.tog.sm .tr{--tog-h:1.6rem;--tog-w:2.6rem;--knob-squish:.26rem}
+
+@media (prefers-reduced-motion:reduce){
+  .bx,.bx svg path,.bx.rd::before,.tog .tr,.tog .tr::after{transition:none!important}
+  .tog:active .tr::after{inline-size:var(--knob)}
+  .tog:active input:checked+.tr::after{transform:translateX(var(--travel))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .ctrl .bx,.ctrl .bx svg path,.ctrl .bx.rd::before,
+  .tog .tr,.tog .tr::after{transition:none!important}
+}
+
+
+/* stepper + segmented — restored */
+.step{display:flex;align-items:center;gap:var(--space-2)}
+.step button{inline-size:2.25rem;block-size:2.25rem;border-radius:var(--radius-pill);
+  border:var(--border-1) solid var(--color-border-interactive);background:var(--color-surface);
+  color:var(--color-text-brand);cursor:pointer;font-size:1.1rem;line-height:1;
+  display:grid;place-items:center;
+  transition:background var(--duration-fast),border-color var(--duration-fast),transform var(--duration-fast)}
+.step button:hover{background:var(--color-action);border-color:var(--color-action);color:var(--color-on-action);transform:scale(1.06)}
+.step button:active{transform:scale(.94)}
+.step .val{font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-size:var(--text-h4);font-weight:var(--weight-bold);min-inline-size:2.5rem;text-align:center}
+.segd{display:inline-flex;background:var(--color-surface-sunken);border-radius:var(--radius-pill);
+  padding:3px;position:relative}
+.segd button{border:0;background:none;font:inherit;font-size:var(--text-body-sm);
+  font-weight:var(--weight-semibold);color:var(--color-text-secondary);cursor:pointer;
+  padding:var(--space-2) var(--space-5);border-radius:var(--radius-pill);position:relative;z-index:1;
+  transition:color var(--duration-normal) var(--ease-standard);min-block-size:2.25rem}
+.segd button[aria-pressed="true"]{color:var(--color-on-tab-selected)}
+.segd .thumb{position:absolute;inset-block:3px;border-radius:var(--radius-pill);
+  background:var(--color-tab-selected);z-index:0;
+  transition:transform var(--duration-normal) var(--ease-standard),
+             inline-size var(--duration-normal) var(--ease-standard)}
+
+/* ==========================================================================
+   LOADERS
+   ========================================================================== */
+.ldr-wrap{display:grid;place-items:center;gap:var(--space-3);padding:var(--space-6) 0}
+/* Brand sparkle — the logo's own four-point star, pulsing and rotating, gold dot
+   orbiting. The star is brand gold-500 so it matches the mark exactly; at 2.83:1
+   it is decorative, and the meaning is carried by the role="status" text beside
+   it, never by the graphic. The orbiting dot is gold-700 (5.34:1) so at least one
+   element of the loader is unambiguously visible. */
+.sparkle-load{inline-size:56px;block-size:56px;position:relative}
+.sparkle-load .sp{position:absolute;inset:0;display:grid;place-items:center;
+  animation:sp-spin 2.4s var(--ease-standard) infinite}
+.sparkle-load .sp svg{inline-size:30px;block-size:30px;color:var(--sparkle-color);
+  animation:sp-pulse 1.2s ease-in-out infinite alternate}
+.sparkle-load .orb{position:absolute;inset:0;animation:sp-spin 1.6s linear infinite}
+.sparkle-load .orb i{position:absolute;inset-block-start:0;inset-inline-start:50%;
+  inline-size:7px;block-size:7px;margin-inline-start:-3.5px;border-radius:50%;
+  background:var(--color-accent-strong)}
+.sparkle-load .ring{position:absolute;inset:0;border-radius:50%;
+  border:2px solid var(--color-action-subtle)}
+@keyframes sp-spin{to{transform:rotate(360deg)}}
+@keyframes sp-pulse{from{transform:scale(.8);opacity:.65}to{transform:scale(1.1);opacity:1}}
+/* inline dots */
+.dots{display:inline-flex;gap:5px;align-items:center}
+.dots i{inline-size:6px;block-size:6px;border-radius:50%;background:var(--color-accent-strong);
+  animation:dot 1.1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+/* progress with sheen */
+.prog{block-size:8px;border-radius:var(--radius-pill);background:var(--color-surface-sunken);
+  overflow:hidden;position:relative}
+.prog i{display:block;block-size:100%;border-radius:var(--radius-pill);
+  background:linear-gradient(90deg,var(--color-action),var(--color-accent));
+  position:relative;overflow:hidden;transition:inline-size var(--duration-slow) var(--ease-standard)}
+.prog i::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgb(255 255 255/.45),transparent);
+  animation:sheen 1.4s linear infinite}
+@keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* shimmer skeleton */
+.shim{position:relative;overflow:hidden;background:var(--color-skeleton);
+  border-radius:var(--radius-sm)}
+.shim::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,var(--color-skeleton-glow),transparent);
+  animation:sheen 1.6s linear infinite}
+@media (prefers-reduced-motion:reduce){
+  .sparkle-load .sp,.sparkle-load .orb,.sparkle-load .sp svg,
+  .dots i,.prog i::after,.shim::after{animation:none!important}
+  .sparkle-load .sp svg{opacity:1;transform:none}
+}
+
+
+/* ==========================================================================
+   STICKY THEME DOCK
+   Fixed bottom-centre, glass over whatever it floats above, with a single
+   moving thumb rather than three separately-filled buttons — the thumb is what
+   makes it read as one control with three positions instead of three toggles.
+   ========================================================================== */
+.themedock{position:fixed;z-index:var(--z-sticky);
+  inset-block-end:max(var(--space-5),env(safe-area-inset-bottom));
+  inset-inline-start:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:2px;padding:5px;
+  border-radius:var(--radius-pill);
+  background:color-mix(in srgb,var(--color-surface) 88%,transparent);
+  backdrop-filter:blur(14px) saturate(1.5);
+  border:var(--border-1) solid var(--color-border-interactive);
+  box-shadow:var(--elevation-3)}
+.themedock-thumb{position:absolute;inset-block:5px;inset-inline-start:5px;
+  inline-size:2.5rem;border-radius:var(--radius-pill);background:var(--color-action);
+  transition:transform var(--duration-normal) var(--ease-spring)}
+/* the thumb's resting position comes from CSS, not from script: without this the
+   pressed button renders its glyph in the ON-fill colour with no fill under it,
+   i.e. invisible, for the frame before JS runs — and permanently if JS fails */
+.themedock:has(button:nth-of-type(2)[aria-pressed="true"]) .themedock-thumb{transform:translateX(2.5rem)}
+.themedock:has(button:nth-of-type(3)[aria-pressed="true"]) .themedock-thumb{transform:translateX(5rem)}
+.themedock button{position:relative;z-index:1;
+  inline-size:2.5rem;block-size:2.5rem;border:0;background:none;cursor:pointer;
+  border-radius:var(--radius-pill);display:grid;place-items:center;
+  color:var(--color-text-secondary);
+  transition:color var(--duration-fast) var(--ease-standard),
+             transform var(--duration-fast) var(--ease-spring)}
+.themedock button svg{inline-size:18px;block-size:18px}
+.themedock button:hover{color:var(--color-text-brand);transform:scale(1.08)}
+.themedock button:active{transform:scale(.94)}
+.themedock button[aria-pressed="true"]{color:var(--color-on-action)}
+.themedock button:focus-visible{outline:var(--focus-width) solid var(--color-focus);
+  outline-offset:2px}
+/* the dock sits over content; give the page room so it never covers the last row */
+main{padding-block-end:5.5rem}
+@media (prefers-reduced-motion:reduce){
+  .themedock-thumb,.themedock button{transition:none!important}
+}
+@media print{.themedock{display:none}}
+
+/* ==========================================================================
+   TIMELINE ANIMATION — a rail that draws itself, once, when scrolled into view
+   The sequence is deliberate rather than decorative: the rail draws first so
+   the eye has a path to follow, each row rides in behind the drawing head, the
+   ticks stroke themselves on arrival, and the payout total counts up last —
+   the number is the point of the whole component, so it lands last.
+   Every step is replayable from the card header, because a reveal that plays
+   once is impossible to review, and impossible to demo to a client.
+   ========================================================================== */
+.stepper .bar{position:relative;overflow:hidden}
+.stepper .bar::after{content:"";position:absolute;inset:0;background:var(--color-action);
+  transform:scaleX(0);transform-origin:left}
+.stepper .bar.done::after{background:linear-gradient(90deg,var(--color-action),
+  color-mix(in srgb,var(--color-action) 70%,var(--color-accent-solid)))}
+.stepper .st .ring{transform:scale(.6);opacity:0}
+.stepper .cap{opacity:0;transform:translateY(4px)}
+.tl li{opacity:0;transform:translateY(8px)}
+.tl .mk{transform:scale(.5)}
+.tl .done .mk .tick,.tl .now .mk .tick{stroke-dashoffset:24}
+.tl-fill{transform:translateX(-50%) scaleY(0)}
+
+.anim-in .stepper .st .ring{animation:pop .46s var(--ease-spring) forwards}
+.anim-in .stepper .cap{animation:fadeUp .38s var(--ease-standard) forwards}
+.anim-in .stepper .bar::after{animation:drawX .34s var(--ease-standard) var(--d,0ms) forwards}
+.anim-in .tl-fill{animation:drawFill .9s var(--ease-standard) 120ms forwards}
+.anim-in .tl li{animation:rowIn .44s var(--ease-spring-soft) var(--rd,0ms) forwards}
+.anim-in .tl .mk{animation:pop .46s var(--ease-spring) var(--rd,0ms) forwards}
+.anim-in .tl .done .mk .tick,.anim-in .tl .now .mk .tick{
+  animation:tick .34s var(--ease-standard) calc(var(--rd,0ms) + 180ms) forwards}
+/* the comet runs the drawn section once the fill has finished drawing */
+.anim-in .tl-comet{animation:comet 1.5s var(--ease-standard) 1.0s 2 both}
+
+@keyframes pop{0%{transform:scale(.5);opacity:0}62%{transform:scale(1.1);opacity:1}
+  100%{transform:scale(1);opacity:1}}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+@keyframes rowIn{to{opacity:1;transform:translateY(0)}}
+@keyframes drawX{to{transform:scaleX(1)}}
+@keyframes drawFill{from{transform:translateX(-50%) scaleY(0)}
+  to{transform:translateX(-50%) scaleY(1)}}
+@keyframes tick{to{stroke-dashoffset:0}}
+@keyframes comet{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+  12%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  85%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,calc(-50% + var(--tl-run,0px))) scale(.7)}}
+
+/* the live step keeps a slow halo so "where am I" reads without motion sickness */
+.stepper .st.now .ring{position:relative}
+.stepper .st.now .ring::after{content:"";position:absolute;inset:-6px;border-radius:50%;
+  border:2px solid var(--color-accent-solid);opacity:0;
+  animation:halo 2.6s ease-out infinite}
+.tl .now .mk{position:relative}
+.tl .now .mk::after{content:"";position:absolute;inset:-6px;border-radius:50%;
+  border:2px solid var(--color-accent-solid);opacity:0;
+  animation:halo 2.6s ease-out infinite}
+@keyframes halo{0%{transform:scale(.85);opacity:.75}70%{transform:scale(1.4);opacity:0}
+  100%{opacity:0}}
+
+/* Reduced motion: the component still communicates progress — the rail is drawn
+   in full, the ticks are complete, the total is its final value — it simply
+   does not animate getting there. Nothing is hidden behind a transition. */
+@media (prefers-reduced-motion:reduce){
+  .stepper .st .ring,.stepper .cap,.tl li,.tl .mk{
+    transform:none!important;opacity:1!important;animation:none!important}
+  .stepper .bar::after{transform:scaleX(1)!important;animation:none!important}
+  .tl-fill{transform:translateX(-50%) scaleY(1)!important;animation:none!important}
+  .tl .mk .tick{stroke-dashoffset:0!important;animation:none!important}
+  .tl-comet{display:none}
+  .stepper .st.now .ring::after,.tl .now .mk::after{animation:none!important;opacity:.6}
+}
+
+/* ==========================================================================
+   CARD POLISH — the listing card is a TICKET
+   A booking is a ticket, so the card is built like one: a stub torn off the
+   bottom along a perforation, with the price printed on it in the mono face
+   the rest of the money surfaces use. The notches are punched with two circles
+   filled in the PAGE ground and clipped by the card's own overflow, so they
+   cost nothing and stay perfectly round at any radius.
+   ========================================================================== */
+.lc-media::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgb(15 17 17/.05) 0%,transparent 38%,rgb(15 17 17/.46) 100%)}
+.lc-media .sheen{position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 30%,rgb(255 255 255/.18) 46%,transparent 60%);
+  transform:translateX(-60%);transition:transform .9s var(--ease-standard)}
+.lcard:hover .lc-media .sheen{transform:translateX(60%)}
+.lc-top,.lc-avail{z-index:2}
+.lc-body{position:relative}
+/* the monogram straddles the seam between image and body. It sits on its own
+   line rather than inside the name row, so the name, the blurb and the signal
+   line all start on the same left edge — the ragged left was half of why the
+   body read as unbalanced. */
+.lc-mono{position:relative;z-index:3;align-self:flex-start;
+  margin-block-start:-2.4rem;margin-block-end:var(--space-1);flex:none;
+  inline-size:2.75rem;block-size:2.75rem;border-radius:var(--radius-md);
+  display:grid;place-items:center;font-weight:var(--weight-bold);
+  font-size:var(--text-body);letter-spacing:-.02em;
+  background:var(--color-surface);color:var(--color-text-brand);
+  border:3px solid var(--color-surface);box-shadow:var(--elevation-2);
+  transition:transform var(--duration-normal) var(--ease-spring)}
+.lcard:hover .lc-mono{transform:translateY(-3px) rotate(-3deg) scale(1.04)}
+.lc-head{align-items:flex-start;gap:var(--space-3)}
+
+/* --- the perforated stub ---
+   Below the tear the card stops describing a person and starts quoting a price,
+   so the stub is laid out like the receipt it imitates: the label above the
+   figure, the figure at display size in the mono face every other money surface
+   uses, the caveat under it, and the action pinned to the opposite edge. Three
+   type sizes, one alignment, no boxes. */
+.lc-price{position:relative;margin-top:auto;
+  /* bleed past the body padding so the tear runs the full width of the card */
+  margin-inline:calc(var(--space-5) * -1);
+  padding:var(--space-4) var(--space-5) var(--space-5);
+  border-top:0;background:color-mix(in srgb,var(--color-action-subtle) 60%,var(--color-surface));
+  /* a hairline of light along the tear sells the fold */
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.5);
+  display:flex;justify-content:space-between;align-items:center;gap:var(--space-3)}
+/* the tear line itself — dashes, not a rule */
+.lc-price::before{content:"";position:absolute;inset-block-start:0;inset-inline:var(--space-4);
+  block-size:0;opacity:.9;
+  border-top:2px dashed color-mix(in srgb,var(--color-action) 38%,transparent)}
+/* the two punched notches; the card's overflow:hidden clips them to half-moons */
+.lc-price::after{content:"";position:absolute;inset-block-start:-.55rem;inset-inline:-.55rem;
+  block-size:1.1rem;pointer-events:none;
+  background:radial-gradient(circle .55rem at .55rem 50%,var(--color-bg) 98%,transparent 100%),
+             radial-gradient(circle .55rem at calc(100% - .55rem) 50%,var(--color-bg) 98%,transparent 100%);
+  background-repeat:no-repeat}
+/* price and caveat share a baseline instead of stacking: the figure stays the
+   loudest thing on the card, the caveat rides beside it as an annotation, and
+   the block loses a line. line-height stays above 1 — a mono face at 1.0 clips
+   its own descenders on the $ and the comma. */
+.lc-fig{display:flex;align-items:baseline;gap:var(--space-2);flex-wrap:wrap}
+.lc-price .tot{font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-size:var(--text-h3);font-weight:var(--weight-bold);line-height:1.15;
+  letter-spacing:-.035em;color:var(--color-text-brand)}
+.lc-price .sub{font-size:var(--text-helper);color:var(--color-text-tertiary);
+  line-height:1.4}
+.lc-from{font-size:var(--text-overline);letter-spacing:var(--ls-overline);
+  text-transform:uppercase;color:var(--color-text-tertiary);
+  font-weight:var(--weight-semibold);display:block;margin-bottom:3px}
+/* the action reads as a control, not a caption: a ghost capsule that the CARD's
+   hover fills, so hovering anywhere on the card shows you where it goes */
+.lc-go{flex:none;display:inline-flex;align-items:center;gap:var(--space-2);
+  font-size:var(--text-helper);font-weight:var(--weight-bold);
+  letter-spacing:var(--ls-button);color:var(--color-text-brand);
+  padding:var(--space-2) var(--space-4);border-radius:var(--radius-pill);
+  background:transparent;
+  box-shadow:inset 0 0 0 var(--border-2) var(--color-action);
+  transition:background var(--duration-normal) var(--ease-standard),
+             color var(--duration-normal) var(--ease-standard),
+             transform var(--duration-normal) var(--ease-spring)}
+.lc-go svg{inline-size:14px;block-size:14px;
+  transition:transform var(--duration-normal) var(--ease-standard)}
+/* hover borrows the secondary CTA's anatomy exactly — tinted ink ground, 2px
+   ink rule, brand label — so the card's action and the page's secondary
+   button are the same control at two sizes, not two different ideas. */
+.lcard:hover .lc-go,.lcard:focus-within .lc-go{
+  background:var(--color-action-subtle);color:var(--color-text-brand);
+  box-shadow:inset 0 0 0 var(--border-2) var(--color-action)}
+.lcard:hover .lc-go svg{transform:translateX(3px)}
+
+/* hover: an ink→gold rim drawn as a masked gradient border, so the stroke can
+   be a gradient without a wrapper element or a second background layer */
+.lcard::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
+  background:linear-gradient(140deg,var(--color-action),var(--color-accent-solid));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;pointer-events:none;z-index:4;
+  transition:opacity var(--duration-normal) var(--ease-standard)}
+.lcard:hover::after,.lcard:focus-within::after{opacity:1}
+
+/* --- review card --- */
+.rcard{overflow:hidden}
+.rcard .quote{position:absolute;inset-block-end:-1.6rem;inset-inline-end:var(--space-3);
+  font-family:var(--font-display);font-size:7rem;line-height:1;z-index:0;
+  color:var(--color-action-subtle);pointer-events:none;user-select:none;opacity:.85;
+  transition:transform var(--duration-slow) var(--ease-spring-soft)}
+.rcard:hover .quote{transform:translateY(-4px) rotate(-4deg)}
+/* the avatar wears its rating: a conic arc masked down to a 3px ring, so a
+   4.9 reads as a nearly-closed circle before a single digit is parsed */
+.rc-av{position:relative;box-shadow:var(--elevation-1)}
+.rc-av::before{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from -90deg,var(--color-accent-solid) calc(var(--rating,5)/5*100%),
+                            var(--color-border-subtle) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
+.rc-body{position:relative;z-index:1}
+/* ==========================================================================
+   LISTING CARD
+   ========================================================================== */
+.lcard{position:relative;display:flex;flex-direction:column;
+  background:var(--color-surface);border:var(--border-1) solid var(--color-border-subtle);
+  border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--elevation-1);
+  transition:box-shadow var(--duration-normal) var(--ease-standard),
+             transform var(--duration-normal) var(--ease-standard),
+             border-color var(--duration-normal) var(--ease-standard)}
+.lcard:hover{box-shadow:var(--elevation-3);transform:translateY(-4px);
+  border-color:var(--color-action-subtle)}
+.lcard:focus-within{border-color:var(--color-focus)}
+.lc-media{position:relative;aspect-ratio:16/9;overflow:hidden;
+  background:linear-gradient(135deg,var(--c-ink-800),var(--c-ink-950) 62%,var(--c-gold-900))}
+.lc-media .pat{position:absolute;inset:0;opacity:.5;
+  background:radial-gradient(circle at 22% 28%,rgb(187 143 63/.55),transparent 42%),
+             radial-gradient(circle at 78% 72%,rgb(187 143 63/.26),transparent 46%);
+  transition:transform var(--duration-slow) var(--ease-standard)}
+.lcard:hover .lc-media .pat{transform:scale(1.12)}
+.lc-media .mark{position:absolute;inset:0;display:grid;place-items:center;opacity:.16;--logo-mark:#FFFFFF;--logo-accent:#FFFFFF;transition:transform var(--duration-slow) var(--ease-standard)}
+.lcard:hover .lc-media .mark{transform:scale(1.08)}
+.lc-media .mark svg{inline-size:64px}
+.lc-top{position:absolute;inset-block-start:var(--space-3);inset-inline:var(--space-3);
+  display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-2)}
+.lc-cat{display:inline-flex;align-items:center;gap:var(--space-2);
+  background:rgb(255 255 255/.94);color:var(--c-ink-800);
+  font-size:var(--text-helper);font-weight:var(--weight-bold);
+  padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill);
+  backdrop-filter:blur(6px)}
+/* Saving a provider is the one delightful act on a search results page, and it
+   was a grey heart that changed colour. Now: a glass disc that springs under the
+   cursor, a heart that overshoots as it fills, and a ring + spark burst fired
+   once on the press that turns it on. Nothing animates on the un-save, because
+   undoing an action should not be celebrated. */
+.lc-fav{position:relative;inline-size:2.5rem;block-size:2.5rem;
+  border-radius:var(--radius-pill);border:0;cursor:pointer;
+  display:grid;place-items:center;color:var(--c-ink-900);
+  background:rgb(255 255 255/.86);backdrop-filter:blur(10px) saturate(1.4);
+  box-shadow:0 2px 8px rgb(15 17 17/.20),inset 0 0 0 1px rgb(255 255 255/.6);
+  transition:transform var(--duration-normal) var(--ease-spring),
+             color var(--duration-fast) var(--ease-standard),
+             background var(--duration-fast) var(--ease-standard)}
+.lc-fav svg{inline-size:18px;block-size:18px;
+  transition:transform var(--duration-normal) var(--ease-spring)}
+.lc-fav .hb{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;
+  transition:fill var(--duration-fast) var(--ease-standard)}
+.lc-fav:hover{transform:scale(1.08);background:#fff;color:var(--c-gold-700)}
+.lc-fav:hover svg{transform:scale(1.12)}
+.lc-fav:active{transform:scale(.92)}
+.lc-fav:focus-visible{outline:var(--focus-width) solid var(--color-focus);outline-offset:2px}
+.lc-fav[aria-pressed="true"]{color:var(--c-gold-700)}
+.lc-fav[aria-pressed="true"] .hb{fill:currentColor}
+/* ring — expands out of the button edge */
+.lc-fav::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  border:2px solid var(--c-gold-500);opacity:0}
+/* sparks — six dots on a ring, scaled out together */
+.lc-fav::before{content:"";position:absolute;inset:-9px;border-radius:50%;pointer-events:none;
+  opacity:0;
+  background:
+    radial-gradient(circle 2.2px at 50% 0,var(--c-gold-500) 98%,transparent 100%),
+    radial-gradient(circle 2.2px at 93% 25%,var(--c-gold-500) 98%,transparent 100%),
+    radial-gradient(circle 2.2px at 93% 75%,var(--c-gold-600) 98%,transparent 100%),
+    radial-gradient(circle 2.2px at 50% 100%,var(--c-gold-500) 98%,transparent 100%),
+    radial-gradient(circle 2.2px at 7% 75%,var(--c-gold-500) 98%,transparent 100%),
+    radial-gradient(circle 2.2px at 7% 25%,var(--c-gold-600) 98%,transparent 100%)}
+.lc-fav.is-burst::after{animation:favring .5s var(--ease-exit)}
+.lc-fav.is-burst::before{animation:favspark .5s var(--ease-exit)}
+.lc-fav.is-burst svg{animation:favpop .42s var(--ease-spring)}
+@keyframes favring{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes favspark{0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@keyframes favpop{0%{transform:scale(.7)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .lc-fav,.lc-fav svg{transition:none!important}
+  .lc-fav.is-burst::after,.lc-fav.is-burst::before,.lc-fav.is-burst svg{animation:none!important}
+}
+.lc-avail{position:absolute;inset-block-end:var(--space-3);inset-inline-end:var(--space-3);
+  display:inline-flex;align-items:center;gap:var(--space-2);
+  background:rgb(15 17 17/.72);color:#fff;backdrop-filter:blur(6px);
+  font-size:var(--text-helper);font-weight:var(--weight-semibold);
+  padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill)}
+.lc-avail .pip{inline-size:.4rem;block-size:.4rem;border-radius:50%;
+  background:var(--c-success-500);box-shadow:0 0 0 3px rgb(38 194 110/.3)}
+/* The body was three short rows and a lot of air: the stub pinned itself to the
+   bottom, so any card with less trust copy grew a hole in the middle. Now the
+   rhythm is tight and every card carries the same four bands — identity, blurb,
+   numbers, trust — so three cards side by side line up band for band. */
+.lc-body{padding:var(--space-4) var(--space-5) 0;display:flex;flex-direction:column;
+  gap:var(--space-2);flex:1}
+.lc-head{display:flex;justify-content:space-between;gap:var(--space-3);align-items:flex-start}
+.lc-id{flex:1;min-inline-size:0}
+/* the only prose on the card: what they actually do, two lines, clamped so
+   three cards keep the same band height whatever the copy runs to */
+.lc-blurb{margin:0;font-size:var(--text-body-sm);line-height:1.55;
+  color:var(--color-text-secondary);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-block-size:3.1em}
+/* ONE signal line, not a boxed stats band plus a row of filled chips. Four
+   competing bands of small type is what made the card read as clutter: every
+   row had its own fill, its own border and roughly the same weight, so nothing
+   led. Trust marks now carry a check glyph and nothing else, counts stay mono,
+   and the whole line sits at helper size in tertiary — present, not shouting. */
+.lc-signals{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--space-3);
+  font-size:var(--text-helper);color:var(--color-text-tertiary);
+  margin-block-start:auto;padding-block:var(--space-2) var(--space-4)}
+.lc-signals .sig{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.lc-signals .sig svg{flex:none;color:var(--color-success-solid)}
+.lc-signals .sig.brandy svg{color:var(--color-action)}
+.lc-signals b{font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-weight:var(--weight-bold);color:var(--color-text-secondary);letter-spacing:-.01em}
+.lc-name{font-size:var(--text-h4);font-weight:var(--weight-bold);line-height:1.25;margin:0}
+.lc-name a{color:inherit;text-decoration:none}
+.lc-name a::after{content:"";position:absolute;inset:0}
+.lc-meta{font-size:var(--text-helper);color:var(--color-text-tertiary);
+  display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;margin-top:2px}
+.lc-rate{display:inline-flex;align-items:center;gap:var(--space-1);flex:none;
+  font-size:var(--text-body-sm);font-weight:var(--weight-bold)}
+.lc-rate .st{color:var(--color-action)}
+.lc-rate .ct{color:var(--color-text-tertiary);font-weight:var(--weight-regular);
+  font-size:var(--text-helper)}
+/* .lc-price and its children are specified in CARD POLISH above — the stub. */
+.lc-new{background:var(--color-action-subtle);color:var(--color-text-brand);
+  font-size:var(--text-helper);font-weight:var(--weight-bold);
+  padding:2px var(--space-2);border-radius:var(--radius-sm)}
+
+/* ==========================================================================
+   REVIEW CARD
+   ========================================================================== */
+.rcard{background:var(--color-surface);border:var(--border-1) solid var(--color-border-subtle);
+  border-radius:var(--radius-xl);padding:var(--space-5);display:flex;flex-direction:column;
+  gap:var(--space-3);position:relative;
+  transition:box-shadow var(--duration-normal) var(--ease-standard),
+             border-color var(--duration-normal) var(--ease-standard)}
+.rcard:hover{box-shadow:var(--elevation-2);border-color:var(--color-action-subtle)}
+.rcard::before{content:"";position:absolute;inset-block:var(--space-5);inset-inline-start:0;
+  inline-size:3px;border-radius:0 var(--radius-pill) var(--radius-pill) 0;
+  background:linear-gradient(180deg,var(--color-action),var(--color-accent));opacity:0;
+  transition:opacity var(--duration-normal) var(--ease-standard)}
+.rcard:hover::before{opacity:1}
+.rc-head{display:flex;gap:var(--space-3);align-items:center;position:relative;z-index:1}
+.rc-av{inline-size:2.75rem;block-size:2.75rem;border-radius:var(--radius-pill);flex:none;
+  display:grid;place-items:center;font-weight:var(--weight-bold);font-size:var(--text-body-sm);
+  background:var(--color-action-subtle);color:var(--color-text-brand);
+  border:var(--border-2) solid var(--color-surface);box-shadow:var(--elevation-1)}
+.rc-who{flex:1;min-width:0}
+.rc-who b{display:block;font-size:var(--text-body-sm);font-weight:var(--weight-bold)}
+.rc-who span{font-size:var(--text-helper);color:var(--color-text-tertiary)}
+.rc-stars{color:var(--color-action);letter-spacing:1px;font-size:var(--text-body-sm)}
+.rc-body{font-size:var(--text-body-sm);line-height:var(--lh-body);margin:0;
+  color:var(--color-text-secondary)}
+.rc-foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;
+  padding-top:var(--space-3);border-top:var(--border-1) solid var(--color-border-subtle)}
+.rc-chip{display:inline-flex;align-items:center;gap:var(--space-1);
+  font-size:var(--text-helper);font-weight:var(--weight-semibold);
+  color:var(--color-text-brand);background:var(--color-action-subtle);
+  padding:2px var(--space-2);border-radius:var(--radius-sm)}
+.rc-verif{display:inline-flex;align-items:center;gap:var(--space-1);
+  font-size:var(--text-helper);font-weight:var(--weight-semibold);
+  color:var(--color-success-text)}
+.rc-reply{margin-top:var(--space-3);padding:var(--space-4);
+  background:var(--color-surface-sunken);border-radius:var(--radius-lg);
+  border-inline-start:3px solid var(--color-accent)}
+.rc-reply b{font-size:var(--text-helper);font-weight:var(--weight-bold);display:block;
+  margin-bottom:var(--space-1)}
+.rc-reply p{margin:0;font-size:var(--text-helper);color:var(--color-text-secondary);line-height:1.6}
+
+/* ============ ICONOGRAPHY SPECIMEN ============ */
+.ic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));
+  gap:var(--space-3)}
+.ic-tile{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);
+  padding:var(--space-4) var(--space-2);border:var(--border-1) solid var(--color-border);
+  border-radius:var(--radius-lg);background:var(--color-surface);text-align:center;
+  transition:border-color var(--duration-fast) var(--ease-standard),
+             box-shadow var(--duration-fast) var(--ease-standard)}
+.ic-tile:hover{border-color:var(--color-border-accent);box-shadow:var(--elevation-1)}
+.ic-tile code{font-size:var(--text-helper);color:var(--color-text-tertiary);
+  background:none;padding:0;word-break:break-all}
+.ic-custom{font-size:var(--text-overline);letter-spacing:var(--ls-overline);
+  text-transform:uppercase;font-weight:var(--weight-semibold);
+  color:var(--color-accent-text);background:var(--color-accent-subtle);
+  padding:2px var(--space-2);border-radius:var(--radius-pill)}
+.ic-row{display:flex;align-items:flex-end;gap:var(--space-4);flex-wrap:wrap;
+  color:var(--color-text)}

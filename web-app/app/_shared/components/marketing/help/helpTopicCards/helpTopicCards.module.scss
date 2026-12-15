@@ -1,0 +1,56 @@
+.topics {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 4rem;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.item {
+  display: flex;
+}
+
+.link {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  transition:
+    border-color var(--transition-fast),
+    translate var(--transition-fast);
+
+  &:hover {
+    border-color: var(--color-border-accent);
+    translate: 0 -2px;
+  }
+}
+
+.icon {
+  color: var(--color-text-accent);
+}
+
+.title {
+  font-size: clamp(1.125rem, 1.11rem + 0.156vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.summary {
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}

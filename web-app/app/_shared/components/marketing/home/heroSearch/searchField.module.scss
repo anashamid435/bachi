@@ -1,0 +1,143 @@
+// The cell decides its own layout from its width: label rail above the control
+// when narrow, beside it from 25rem.
+.field {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.box {
+  // Read by the control inside for its text colour.
+  --field-value: var(--color-text-primary);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+  transition: border-color var(--transition-fast);
+
+  // A gold bar grows down the left edge while the field is in use.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    width: 3px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    background: var(--color-action);
+    transform: scaleY(0);
+    transition: transform var(--transition-normal);
+  }
+
+  &:hover {
+    border-color: var(--color-text-tertiary);
+  }
+
+  &:focus-within {
+    border-color: var(--color-border-accent);
+
+    &::before {
+      transform: scaleY(1);
+    }
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.empty {
+  --field-value: var(--c-ink-500);
+}
+
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
+  background: var(--color-bg-tertiary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--color-text-accent);
+}
+
+.label {
+  font-size: var(--text-overline);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-text-accent);
+}
+
+.hint {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--color-text-tertiary);
+}
+
+.control {
+  display: flex;
+  min-width: 0;
+  min-height: 3.5rem;
+}
+
+.chevron {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 1.125rem;
+  color: var(--color-text-accent);
+  pointer-events: none;
+  transition: rotate var(--transition-normal);
+
+  .box:has([aria-expanded='true']) &,
+  .box:has(:global(.react-datepicker-popper)) & {
+    rotate: 180deg;
+  }
+
+  // A chosen date shows the picker's clear button in its place.
+  .box:has(:global(.react-datepicker__close-icon)) & {
+    display: none;
+  }
+}
+
+@container (min-width: 25rem) {
+  .box {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+
+  .rail {
+    padding: 0 1rem;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: calc(var(--radius-lg) - 1px) 0 0 calc(var(--radius-lg) - 1px);
+  }
+
+  .label {
+    display: grid;
+  }
+
+  .hint {
+    margin: 2px 0 0;
+    font-size: 0.625rem;
+  }
+
+  .chevron {
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+}

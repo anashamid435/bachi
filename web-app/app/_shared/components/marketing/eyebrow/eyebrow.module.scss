@@ -1,0 +1,25 @@
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--text-overline);
+  font-weight: 600;
+  letter-spacing: var(--tracking-overline);
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.eyebrow--muted {
+  color: var(--color-text-secondary);
+}
+
+.eyebrow--gold {
+  color: var(--color-text-accent);
+}
+
+.sparkle {
+  flex-shrink: 0;
+  color: var(--color-accent);
+  fill: currentColor;
+}

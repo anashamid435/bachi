@@ -1,0 +1,27 @@
+.section {
+  padding-block: clamp(3rem, 2rem + 5vw, 6rem);
+  background: var(--color-bg-primary);
+}
+
+.layout {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 3rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 4rem;
+  }
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: clip;
+  border-radius: var(--radius-xl);
+}
+
+.photo {
+  object-fit: cover;
+}

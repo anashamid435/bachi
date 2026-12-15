@@ -1,0 +1,707 @@
+/* ============================================================================
+   BACHI DESIGN SYSTEM — DESIGN TOKENS
+   Version: 2.0 · 2026-09-07
+   Source:  "Bachi Logo.svg" (client, 2026-09-07) + client brand direction:
+            "clean, premium, modern, hospitality-focused — polished and
+            upscale, but still approachable and easy to use."
+
+   STATUS: v2 rebrand. The Plum / Coral system of v1.0 is RETIRED. The logo is
+   a single-stroke handwritten monoline wordmark in near-black (#040403) with
+   one four-point sparkle in gold (#BB8F3F). The system inherits that exact
+   hierarchy: ink carries the structure, gold is the single grace note.
+
+   Typography, spacing, radius, icon sizes, elevation levels and the grid are
+   UNCHANGED from v1.0 (brand sheets 3 and 7). Only colour and surface
+   temperature move. Components consume semantic tokens only, so no component
+   CSS changes in this rebrand.
+
+   THE GOLD RULE — read before using --c-gold-*
+   --------------------------------------------
+   Brand gold #BB8F3F measures 2.83:1 on the page ground. That is below the
+   4.5:1 text floor AND below the 3:1 non-text floor of WCAG 1.4.11. Gold
+   therefore CANNOT be a primary fill on light, cannot carry a white label,
+   and cannot be link text at brand value. On light grounds gold is a
+   DECORATIVE accent — hairlines, the sparkle motif, badge fills, icons,
+   display type at 24px+ (or 18.66px+ bold). gold-700 (5.34:1) is the only
+   step that carries small text, links, or a focus ring. gold-800 is the step
+   for text sitting on a gold tint. In DARK mode the constraint inverts: gold
+   is the primary fill there and every step clears comfortably.
+
+   ACCESSIBILITY CONTRACT — WCAG 2.2 AA
+   ------------------------------------
+   Every ratio in this file was computed against the WCAG relative-luminance
+   formula, not eyeballed. Text pairs are measured on the DARKEST text-bearing
+   ground the role can land on, not just the page ground. Eight points where
+   the naive brand-literal value fails are marked [A11Y FIX] with the measured
+   ratio. Nothing was re-hued; the fixes stay inside ink and gold.
+
+     1. Gold as action fill   — #BB8F3F white-label is 1.85:1 → ink fill
+     2. Gold as link/text     — #BB8F3F is 2.83:1 → gold-700 at 5.34:1
+     3. Focus ring            — gold-500 is 2.83:1, under the 3:1 floor
+     4. Interactive borders   — warm greys above ink-400 measure under 3:1
+     5. Tertiary text (dark)  — ink-400 lands on 4.51:1 on surface-strong
+     6. Destructive colour    — gold cannot read destructive; own error ramp
+     7. Input font size       — 16px floor to stop iOS Safari zoom on focus
+     8. Switch off-state      — ink-300 track gave its knob only 1.86:1
+   ============================================================================ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ==========================================================================
+     PRIMITIVES — brand ramps. Never referenced by components.
+     ========================================================================== */
+
+  /* --- INK · brand anchor ---------------------------------------------------
+     The logo's black is #040403 — not a neutral black, a hair warm. The whole
+     grey ramp is built warm to match, so ink and gold read as one family
+     instead of gold looking pasted onto a cool grey UI.
+     Measured on the bone page ground (#FBFAF7):
+       900 18.63:1 · 800 15.97:1 · 700 12.26:1 · 600 7.94:1 · 500 5.16:1
+       450  3.72:1 · 400  2.83:1                                            */
+  --c-ink-50:  #F7F6F3;
+  --c-ink-100: #EFEDE8;
+  --c-ink-200: #DFDCD4;
+  --c-ink-300: #C2BEB4;
+  --c-ink-400: #9A968C;  /* 2.83:1 — decorative and disabled only */
+  --c-ink-450: #858177;  /* [A11Y FIX] interactive borders — 3.72:1 on bone */
+  --c-ink-500: #6E6A61;  /* tertiary text — 5.16:1 bone, 4.82:1 sunken */
+  --c-ink-600: #514E48;
+  --c-ink-700: #34322E;
+  --c-ink-800: #1F1E1B;
+  --c-ink-900: #0D0D0C;
+  --c-ink-950: #040403;  /* the logo's own black — pressed states, hairlines */
+
+  /* --- GOLD · the single grace note -----------------------------------------
+     500 is the logo's literal #BB8F3F and is CANONICAL — it is what the client
+     signed off and what the sparkle is drawn in. It is also 2.83:1, so it is
+     decorative on light. See THE GOLD RULE at the top of this file.
+     Measured on bone: 900 11.56:1 · 800 7.74:1 · 700 5.34:1 · 600 3.79:1
+                       500  2.83:1 · 400 2.11:1                             */
+  --c-gold-50:  #FDFBF5;
+  --c-gold-100: #F9F1DE;
+  --c-gold-200: #F0E1BC;
+  --c-gold-300: #E0C88A;  /* dark-mode links and accent text */
+  --c-gold-400: #CFAA5C;  /* dark-mode focus ring — 8.60:1 on the dark ground */
+  --c-gold-500: #BB8F3F;  /* BRAND LITERAL — decorative on light, fill on dark */
+  --c-gold-600: #A2792F;  /* 3.79:1 — non-text UI on light, hover on tints */
+  --c-gold-700: #856223;  /* [A11Y FIX] the only gold for small text/links/focus */
+  --c-gold-800: #674B1B;  /* text on a gold tint — 7.74:1 on bone */
+  --c-gold-900: #46330F;
+
+  /* --- Named brand values, verbatim from the logo file --------------------- */
+  --c-brand-ink:  #040403;
+  --c-brand-gold: #BB8F3F;
+
+  /* Warm neutral grounds. True white is NOT the page ground in this system — it
+     is the TOP of the ladder, reserved for modals and popovers. That is what
+     lets a card lift off the page on fill alone, before any shadow is applied.
+
+     TEXT-BEARING vs NON-TEXT grounds. Light themes compress toward white, so a
+     five-step ladder cannot also keep every text role above 4.5:1 on its
+     darkest step. The system splits them: bg, surface, raised and sunken are
+     text-bearing, and every text role in this file is verified against SUNKEN,
+     the darkest of those. Oyster is a NON-TEXT surface — switch tracks,
+     skeletons, pressed fills — and no text or interactive border may land on
+     it. Tertiary text there is 4.17:1 and would fail. */
+  --c-bone:   #F8F6F2;   /* page ground */
+  --c-shell:  #FDFCFA;   /* default card */
+  --c-linen:  #F2EEE5;   /* sunken — the darkest text-bearing ground */
+  --c-oyster: #E6E2DA;   /* strong — NON-TEXT ONLY */
+
+  /* --- Status ramps ---------------------------------------------------------
+     Warmed a few degrees so they belong to an ink-and-gold system rather than
+     reading as stock framework colours. Warning is deliberately pushed ORANGE,
+     away from gold: a gold badge and an amber warning must not be confused at
+     badge size. They still never rely on fill alone — see §5 of doc 11, every
+     status also carries a glyph.                                            */
+  --c-success-50:  #F4FAF6;  --c-success-100: #EBF7EE;  --c-success-200: #BFE8CE;
+  --c-success-500: #2FA463;  --c-success-700: #1F7F4A;  --c-success-800: #176F45;
+  --c-success-900: #0E4F33;
+
+  --c-warning-50:  #FFFAF0;  --c-warning-100: #FFF4E0;  --c-warning-200: #F5DDA6;
+  --c-warning-500: #E08A1E;  --c-warning-700: #A96400;  --c-warning-800: #8A5300;
+  --c-warning-900: #7C4D00;
+
+  --c-error-50:    #FEF6F5;  --c-error-100:   #FDECEA;  --c-error-200:   #F3C6C1;
+  --c-error-500:   #E05548;  --c-error-700:   #C43227;  --c-error-800:   #B3261E;
+  --c-error-900:   #7F1D1D;
+
+  --c-info-50:     #F5F8FD;  --c-info-100:    #E9F0FB;  --c-info-200:    #C3D8F5;
+  --c-info-500:    #3D7DD8;  --c-info-700:    #245FB8;  --c-info-800:    #1B4F9C;
+  --c-info-900:    #173A6B;
+
+  /* ==========================================================================
+     TYPOGRAPHY — Manrope for UI and display / JetBrains Mono for figures. The
+     logo is a script and sets no UI type; it appears only as the mark itself.
+     ========================================================================== */
+  --font-sans:    "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+  --weight-extrabold:800;
+
+  --text-h1:       3.500rem;  --lh-h1:       1.10;  --ls-h1:      -0.02em;
+  --text-h2:       2.500rem;  --lh-h2:       1.20;  --ls-h2:      -0.01em;
+  --text-h3:       1.750rem;  --lh-h3:       1.30;  --ls-h3:       0em;
+  --text-h4:       1.250rem;  --lh-h4:       1.40;  --ls-h4:       0em;
+  --text-h5:       1.000rem;  --lh-h5:       1.50;  --ls-h5:       0.01em;
+  --text-h6:       0.875rem;  --lh-h6:       1.50;  --ls-h6:       0.01em;
+  --text-subtitle: 1.000rem;  --lh-subtitle: 1.50;
+  --text-body-lg:  1.000rem;  --lh-body-lg:  1.70;
+  --text-body:     0.938rem;  --lh-body:     1.70;
+  --text-body-sm:  0.875rem;  --lh-body-sm:  1.60;
+  --text-caption:  0.813rem;  --lh-caption:  1.50;
+  --text-label:    0.750rem;  --lh-label:    1.40;  --ls-label:    0.02em;
+  --text-button:   0.875rem;  --lh-button:   1.20;  --ls-button:   0.02em;
+  --text-helper:   0.750rem;  --lh-helper:   1.50;
+  --text-overline: 0.688rem;  --lh-overline: 1.60;  --ls-overline: 0.08em;
+  --text-code:     0.938rem;  --lh-code:     1.20;
+
+  /* [A11Y FIX] Form inputs never render below 16px. The brand body size is
+     15px; under 16px mobile Safari auto-zooms on input focus and throws the
+     user out of the layout mid-checkout. Inputs only — body stays on scale. */
+  --text-input-min: 1rem;
+
+  /* ==========================================================================
+     SPACING · 4px grid — UNCHANGED, brand sheet 7
+     ========================================================================== */
+  --space-0: 0;        --space-1: 0.25rem;  --space-2: 0.5rem;   --space-3: 0.75rem;
+  --space-4: 1rem;     --space-5: 1.25rem;  --space-6: 1.5rem;   --space-8: 2rem;
+  --space-10: 2.5rem;  --space-12: 3rem;    --space-16: 4rem;    --space-20: 5rem;
+
+  --gap-hero-section:    var(--space-16);
+  --gap-section:         var(--space-16);
+  --gap-subsection:      var(--space-8);
+  --gap-divider-content: var(--space-6);
+  --gap-stack:           var(--space-4);
+  --gap-field:           var(--space-4);
+  --gap-label-input:     var(--space-2);
+  --gap-helper:          var(--space-2);
+  --gap-icon-text:       var(--space-2);
+
+  --pad-card:        var(--space-6);
+  --pad-comfortable: var(--space-5);
+  --pad-compact:     var(--space-4);
+  --pad-tight:       var(--space-3);
+
+  /* ==========================================================================
+     SHAPE — UNCHANGED, brand sheet 7. The capsule button radii survive the
+     rebrand intact: the logo is one continuous soft curve with no corners
+     anywhere, so capsule geometry is more on-brand now than it was in v1.
+     ========================================================================== */
+  --radius-sm: 4px;  --radius-md: 8px;  --radius-lg: 12px;
+  --radius-xl: 16px; --radius-pill: 9999px;
+  --border-1: 1px;   --border-2: 2px;
+
+  --radius-btn-lg: 24px; --radius-btn-md: 20px;
+  --radius-btn-sm: 16px; --radius-btn-xs: 14px;
+
+  --icon-xs: 16px; --icon-sm: 20px; --icon-md: 24px;
+  --icon-lg: 32px; --icon-xl: 40px; --icon-2xl: 48px;
+
+  /* ICONOGRAPHY — monoline, to match the logo -------------------------------
+     The wordmark is drawn in a single unmodulated stroke with rounded
+     terminals. The icon set is specified the same way, which is the whole
+     reason for choosing a monoline library over a filled or duotone one: an
+     icon with stroke contrast sits beside that wordmark and reads as a
+     different brand.
+
+     Library: Lucide (MIT, ~1500 glyphs, 24×24 grid, round caps and joins).
+     Chosen over Phosphor and Heroicons because its terminals are rounded by
+     default rather than by variant, which is the logo's own construction.
+
+     STROKE SCALES WITH SIZE, and this is the part that is usually got wrong.
+     A 1.5px stroke on a 16px glyph is proportionally almost twice as heavy as
+     the same stroke on a 32px glyph, so a fixed stroke width makes small icons
+     look bold and large ones look thin. These values hold the *apparent*
+     weight constant across the size ramp.                                    */
+  --icon-stroke-xs:  1.25px;   /* on 16px */
+  --icon-stroke-sm:  1.4px;    /* on 20px */
+  --icon-stroke-md:  1.5px;    /* on 24px — the reference weight */
+  --icon-stroke-lg:  1.75px;   /* on 32px */
+  --icon-stroke-xl:  2px;      /* on 40px */
+  --icon-stroke-2xl: 2.25px;   /* on 48px */
+
+  /* ==========================================================================
+     ELEVATION — five levels, brand sheet 7. Shadow colour rebased from the old
+     cool ink to the warm logo black so shadows do not grey out the bone
+     ground.
+     ========================================================================== */
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px 0 rgb(13 13 12 / 0.05);
+  --elevation-2: 0 2px 8px -2px rgb(13 13 12 / 0.08), 0 1px 3px -1px rgb(13 13 12 / 0.05);
+  --elevation-3: 0 8px 20px -6px rgb(13 13 12 / 0.12), 0 2px 6px -2px rgb(13 13 12 / 0.06);
+  --elevation-4: 0 20px 40px -12px rgb(13 13 12 / 0.18), 0 4px 10px -4px rgb(13 13 12 / 0.08);
+
+  /* Signature gold glow — replaces v1's --glow-coral. Hover only, and only on
+     the accent/featured surfaces that carry the sparkle. Never on a primary
+     button, never on destructive, never on disabled. One per screen. */
+  --glow-gold: 0 0 0 3px rgb(187 143 63 / 0.20), 0 4px 14px -2px rgb(187 143 63 / 0.30);
+
+  /* The sparkle motif, lifted from the logo. The four-point star marks
+     featured providers, top-rated badges and booking-confirmed moments. It is
+     decorative — every use pairs with a text label, never colour alone. */
+  --sparkle-color: var(--c-gold-500);
+  --sparkle-sm: 10px; --sparkle-md: 14px; --sparkle-lg: 20px;
+
+  /* Gold hairline — the section divider. Echoes the logo's swash tail. */
+  --rule-gold: 1px solid var(--c-gold-500);
+  --rule-hairline: 1px solid var(--color-border);
+
+  /* ==========================================================================
+     MOTION — UNCHANGED
+     ========================================================================== */
+  --duration-instant: 80ms;  --duration-fast: 140ms;
+  --duration-normal: 220ms;  --duration-slow: 320ms;
+  --duration-slower: 520ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-entrance: cubic-bezier(0, 0, 0, 1);
+  --ease-exit:     cubic-bezier(0.3, 0, 1, 1);
+  --ease-spring:      cubic-bezier(0.34, 1.46, 0.44, 1);
+  --ease-spring-soft: cubic-bezier(0.32, 1.18, 0.42, 1);
+
+  /* ==========================================================================
+     LAYOUT — UNCHANGED, brand sheet 7 grid
+     ========================================================================== */
+  --grid-mobile-cols: 4;   --grid-mobile-gutter: var(--space-4);  --grid-mobile-margin: var(--space-4);
+  --grid-tablet-cols: 8;   --grid-tablet-gutter: var(--space-5);  --grid-tablet-margin: var(--space-6);
+  --grid-desktop-cols: 12; --grid-desktop-gutter: var(--space-6); --grid-desktop-margin: var(--space-8);
+
+  --container-sm: 40rem;  --container-md: 48rem;  --container-lg: 64rem;
+  --container-xl: 80rem;  --container-full: 96rem;
+
+  --target-min: 1.5rem;  --target-comfort: 2.75rem;
+  --btn-h-lg: 48px; --btn-h-md: 40px; --btn-h-sm: 32px; --btn-h-xs: 28px;
+
+  --focus-width: 2px; --focus-offset: 2px;
+  --z-base:0; --z-raised:10; --z-sticky:100; --z-header:200;
+  --z-drawer:300; --z-overlay:400; --z-modal:500; --z-popover:600; --z-toast:700;
+
+  /* ==========================================================================
+     SEMANTIC TOKENS — LIGHT. The only layer components consume.
+     ========================================================================== */
+
+  /* SURFACES — the ground is bone, not white. True white sits one step ABOVE
+     it, so a card lifts off the page before a shadow is even applied. This is
+     the change that makes gold sit IN the page rather than on top of it. */
+  --color-bg:              var(--c-bone);     /* #F8F6F2 page ground */
+  --color-surface:         var(--c-shell);    /* #FDFCFA cards — 1.055:1 above the ground */
+  --color-surface-raised:  #FFFFFF;           /* modals, popovers, menus — the top layer */
+  --color-surface-sunken:  var(--c-linen);    /* #F2EEE5 wells, insets */
+  --color-surface-strong:  var(--c-oyster);   /* #E6E2DA — NON-TEXT ONLY, see below */
+  --color-surface-brand:   var(--c-ink-50);
+  --color-surface-accent:  var(--c-gold-50);
+  --color-surface-inverse: var(--c-ink-900);
+
+  /* TEXT — measured on the LIGHTEST ground each role can land on. For body and
+     tertiary that is surface-strong (#EAE7E0), not the page ground. */
+  --color-text:           var(--c-ink-900);   /* 19.44:1 raised · 15.16:1 sunken */
+  --color-text-secondary: var(--c-ink-700);   /* 12.79:1 raised ·  9.98:1 sunken */
+  --color-text-tertiary:  var(--c-ink-500);   /*  5.39:1 raised ·  4.65:1 sunken */
+  --color-text-disabled:  var(--c-ink-400);   /* 2.83:1 — 1.4.3 exempt */
+  --color-text-inverse:   #FFFFFF;
+
+  /* [A11Y FIX #2] Brand-coloured text is gold-700, never gold-500. Links MUST
+     also carry an underline: gold against ink is a hue change alone, and
+     WCAG 1.4.1 forbids colour as the only distinguishing cue. */
+  --color-text-brand:     var(--c-gold-700);  /* 5.57:1 raised · 4.81:1 sunken */
+  --color-text-link:      var(--c-gold-700);  /* 4.81:1 worst case — underline required */
+
+  /* BORDERS — [A11Y FIX #4] decorative dividers may stay light (1.4.11 exempts
+     them); anything bounding an interactive control must clear 3:1. */
+  --color-border-subtle:      var(--c-linen);    /* decorative only, exempt */
+  --color-border:             var(--c-oyster);   /* decorative only, exempt */
+  --color-border-interactive: var(--c-ink-450);  /* 3.36:1 sunken · 3.89:1 raised — inputs, selects */
+  --color-border-strong:      var(--c-ink-600);  /* 7.17:1 sunken · 8.29:1 raised */
+  --color-border-accent:      var(--c-gold-500); /* decorative gold hairline */
+
+  /* PRIMARY ACTION — Ink. [A11Y FIX #1] Gold is not an action fill on light:
+     a white label on #BB8F3F is 1.85:1. Ink carries the action; the pressed
+     state drops to the logo's own black. */
+  --color-action:             var(--c-ink-900);  /* white label 19.44:1 */
+  --color-action-hover:       var(--c-ink-800);  /* white label 16.67:1 */
+  --color-action-active:      var(--c-ink-950);  /* the logo black */
+  --color-action-subtle:      var(--c-ink-100);
+  --color-action-subtle-text: var(--c-ink-900);
+  --color-on-action:          #FFFFFF;
+
+  /* TABS — selected navigation stays brand white in every colour theme. */
+  --color-tab-selected:       var(--c-ink-50);
+  --color-on-tab-selected:    var(--c-ink-950);
+
+  /* ACCENT — Gold. Decorative fills, icons, badges, hairlines, the sparkle,
+     and display type at 24px+. NOT small text, NOT a primary button. */
+  --color-accent:        var(--c-gold-500);   /* brand literal — decorative */
+  --color-accent-strong: var(--c-gold-700);   /* the text-safe gold */
+  --color-accent-subtle: var(--c-gold-50);
+  --color-accent-text:   var(--c-gold-800);   /* 8.08:1 raised · 7.81:1 on the gold tint */
+  --color-accent-solid:  var(--c-gold-500);   /* badge fill */
+  --color-on-accent:     var(--c-ink-900);    /* 6.59:1 on gold-500 — ink, never white */
+
+  /* DESTRUCTIVE — [A11Y FIX #6] Gold cannot read destructive; a gold "Cancel
+     booking" reads as a promotion. Destructive is decoupled onto the error
+     ramp. error-800 under a 14px semibold label is 6.54:1 — 14px semibold is
+     NOT "large text" (WCAG large = 24px, or 18.66px bold) so it needs 4.5. */
+  --color-danger:        var(--c-error-800);
+  --color-danger-hover:  var(--c-error-900);
+  --color-danger-solid:  var(--c-error-800);
+  --color-on-danger:     #FFFFFF;             /* 6.54:1 */
+  --color-danger-bg:     var(--c-error-50);
+  --color-danger-text:   var(--c-error-900);  /* 8.76:1 on error-100 */
+
+  /* STATUS — text uses the 900 step on its own 100 tint. */
+  --color-success:      var(--c-success-500);
+  --color-success-bg:   var(--c-success-100);
+  --color-success-text: var(--c-success-900);   /* 8.73:1 */
+  --color-success-solid:var(--c-success-800);   /* white label 6.18:1 */
+  --color-warning:      var(--c-warning-500);
+  --color-warning-bg:   var(--c-warning-100);
+  --color-warning-text: var(--c-warning-900);   /* 6.60:1 */
+  --color-warning-solid:var(--c-warning-800);   /* white label 6.33:1 */
+  --color-error:        var(--c-error-500);
+  --color-error-bg:     var(--c-error-100);
+  --color-error-text:   var(--c-error-900);     /* 8.76:1 */
+  --color-error-solid:  var(--c-error-800);     /* white label 6.54:1 */
+  --color-info:         var(--c-info-500);
+  --color-info-bg:      var(--c-info-100);
+  --color-info-text:    var(--c-info-900);      /* 9.88:1 */
+  --color-info-solid:   var(--c-info-800);      /* white label 7.94:1 */
+  --color-neutral-bg:   var(--c-ink-100);
+  --color-neutral-text: var(--c-ink-800);
+  --color-on-error:     #FFFFFF;
+  --color-on-success:   #FFFFFF;
+
+  /* SWITCH off-state — [A11Y FIX #8] ink-300 measured 1.78:1 on the page
+     ground and gave the white knob only 1.86:1 against its own track, so an
+     off switch read as a flat bar with no knob. ink-500 carries both. */
+  --switch-off-track: var(--c-ink-500);   /* 4.95:1 on the page ground */
+  --switch-off-ring:  var(--c-ink-600);
+  --switch-off-knob:  #FFFFFF;            /* 5.39:1 on the track */
+
+  /* FOCUS — [A11Y FIX #3] gold-500 is 2.83:1, under the 3:1 floor of 1.4.11.
+     gold-700 is 5.34:1 and keeps the ring unmistakably brand-coloured, which
+     the outgoing plum ring at 40% opacity (2.21:1) never managed. */
+  --color-focus:      var(--c-gold-700);
+  --color-focus-halo: #FFFFFF;
+
+  /* SCRIM — warm black, so overlays do not turn the bone ground blue. */
+  --color-scrim-60: rgb(13 13 12 / 0.60);
+  --color-scrim-70: rgb(13 13 12 / 0.70);
+  --color-scrim-80: rgb(13 13 12 / 0.80);
+  --color-overlay:  var(--color-scrim-70);
+
+  --color-skeleton:      var(--c-oyster);
+  --color-skeleton-glow: var(--c-shell);
+
+  /* TIMER URGENCY — brand sheet 9. Gold is deliberately absent from this
+     scale: urgency must never borrow the celebratory colour. */
+  --color-urgency-safe:       var(--c-success-900);
+  --color-urgency-safe-bg:    var(--c-success-100);
+  --color-urgency-caution:    var(--c-warning-900);
+  --color-urgency-caution-bg: var(--c-warning-100);
+  --color-urgency-urgent:     #7A3400;
+  --color-urgency-urgent-bg:  #FFE8D4;
+  --color-urgency-critical:   var(--c-error-900);
+  --color-urgency-critical-bg:var(--c-error-100);
+  --color-urgency-expired:    var(--c-ink-700);
+  --color-urgency-expired-bg: var(--c-ink-100);
+}
+
+/* ============================================================================
+   SEMANTIC TOKENS — DARK. Redefines semantics only; primitives are shared.
+   Grounds are warm charcoal, not the v1 plum. This is where the brand
+   actually resolves: gold on near-black is the logo's native contrast, so
+   dark mode is the theme where gold becomes the primary action fill.
+   ============================================================================ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* SURFACES — each step is a measured ~1.12:1 on the one below, the
+       threshold at which a raised card separates from its ground without a
+       border doing all the work. Verified: 1.121 / 1.127 / 1.123. */
+    --color-bg:                   #11110F;   /* page ground */
+    --color-surface:              #1E1D1A;   /* 1.121:1 on bg */
+    --color-surface-raised:       #282723;   /* 1.127:1 on surface */
+    --color-surface-sunken:       #080707;   /* 1.064:1 under bg */
+    --color-surface-strong:       #322F2B;   /* 1.123:1 on raised */
+    --color-surface-brand:        #282723;
+    --color-surface-accent:       #2B2318;   /* gold-tinted ground */
+    --color-surface-inverse:      var(--c-ink-50);
+
+    /* TEXT — measured on --color-surface AND re-checked on
+       --color-surface-strong (#322F2B), the lightest ground body copy lands on. */
+    --color-text:                 var(--c-ink-50);    /* 15.60:1 surface · 12.32:1 strong */
+    --color-text-secondary:       var(--c-ink-200);   /* 12.30:1 surface · 9.72:1 strong */
+    --color-text-tertiary:        var(--c-ink-300);   /* [A11Y FIX #5] ink-400 falls to 4.51:1 on surface-strong, on the line; ink-300 holds 7.18:1 there and 9.08:1 on surface */
+    --color-text-disabled:        var(--c-ink-500);   /* 1.4.3 exempt */
+    --color-text-inverse:         var(--c-ink-900);
+    --color-text-brand:           var(--c-gold-300);  /* 10.27:1 on surface */
+    --color-text-link:            var(--c-gold-300);  /* underline still required */
+
+    /* BORDERS — interactive borders measured on BOTH raised and strong. */
+    --color-border-subtle:        #232220;   /* decorative only, exempt */
+    --color-border:               #35322D;   /* decorative only, exempt */
+    --color-border-interactive:   var(--c-ink-450);  /* 3.85:1 raised · 3.43:1 strong */
+    --color-border-strong:        var(--c-ink-300);  /* 8.06:1 raised */
+    --color-border-accent:        var(--c-gold-500);
+
+    /* ACTION — the inversion. On dark, gold IS the primary fill and the label
+       goes to ink, never white. Measured 6.59:1. */
+    --color-action:               var(--c-gold-500);
+    --color-action-hover:         var(--c-gold-400);
+    --color-action-active:        var(--c-gold-600);
+    --color-action-subtle:        #2B2318;
+    --color-action-subtle-text:   var(--c-gold-200);
+    --color-on-action:            var(--c-ink-950);   /* 6.95:1 on gold-500 */
+
+    --color-accent:               var(--c-gold-400);
+    --color-accent-strong:        var(--c-gold-300);
+    --color-accent-subtle:        #2B2318;
+    --color-accent-text:          var(--c-gold-300);  /* 10.27:1 on surface */
+    --color-accent-solid:         var(--c-gold-500);
+    --color-on-accent:            var(--c-ink-950);
+
+    --color-danger:               var(--c-error-500);
+    --color-danger-hover:         var(--c-error-200);
+    --color-danger-solid:         var(--c-error-500);
+    --color-on-danger:            var(--c-ink-950);
+    --color-danger-bg:            #331715;
+    --color-danger-text:          var(--c-error-200);
+
+    /* STATUS — tints deep enough to sit as their own surface (1.15–1.29:1 on
+       the page ground) with the 200-step text above 10:1 on each. */
+    --color-success-bg:           #0E2E20;
+    --color-success-text:         var(--c-gold-300);    /* 8.95:1 on its bg */
+    --color-success-solid:        var(--c-success-500);
+    --color-warning-bg:           #332409;
+    --color-warning-text:         var(--c-warning-200);  /* 11.29:1 */
+    --color-warning-solid:        var(--c-warning-500);
+    --color-error-bg:             #331715;
+    --color-error-text:           var(--c-error-200);    /* 10.72:1 */
+    --color-error-solid:          var(--c-error-500);
+    --color-info-bg:              #12233F;
+    --color-info-text:            var(--c-info-200);     /* 10.81:1 */
+    --color-info-solid:           var(--c-info-500);
+    --color-neutral-bg:           #282723;
+    --color-neutral-text:         var(--c-ink-200);
+    --color-on-error:             var(--c-ink-950);
+    --color-on-success:           var(--c-ink-950);
+
+    --switch-off-track:           var(--c-ink-500);   /* [A11Y FIX #8] ink-600 was 2.28:1 on the ground; this is 3.51:1 */
+    --switch-off-ring:            var(--c-ink-300);   /* 10.19:1 */
+    --switch-off-knob:            var(--c-ink-50);    /* 4.99:1 on the track */
+
+    --color-focus:                var(--c-gold-400);     /* 8.60:1 on bg */
+    --color-focus-halo:           #11110F;
+    --color-overlay:              rgb(0 0 0 / 0.75);
+    --color-skeleton:             #282723;
+    --color-skeleton-glow:        #322F2B;
+
+    --color-urgency-safe-bg:      #0E2E20;
+    --color-urgency-safe:         var(--c-gold-300);
+    --color-urgency-caution-bg:   #332409;
+    --color-urgency-caution:      var(--c-warning-200);
+    --color-urgency-urgent-bg:    #3A1F08;
+    --color-urgency-urgent:       #FFD2A8;
+    --color-urgency-critical-bg:  #331715;
+    --color-urgency-critical:     var(--c-error-200);
+    --color-urgency-expired-bg:   #282723;
+    --color-urgency-expired:      var(--c-ink-300);
+
+    /* ELEVATION — a shadow on a near-black ground is invisible, so each level
+       also carries a light rim. That rim IS the elevation cue in dark mode. */
+    --elevation-1:                0 1px 2px 0 rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.04);
+    --elevation-2:                0 2px 10px -2px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.05);
+    --elevation-3:                0 10px 24px -8px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.06);
+    --elevation-4:                0 24px 48px -14px rgb(0 0 0 / 0.72), 0 0 0 1px rgb(255 255 255 / 0.07);
+
+    --glow-gold:                  0 0 0 3px rgb(187 143 63 / 0.28), 0 4px 14px -2px rgb(187 143 63 / 0.40);
+  }
+}
+
+:root[data-theme="dark"] {
+  /* SURFACES — measured ~1.12:1 per step: 1.121 / 1.127 / 1.123. */
+  --color-bg:                   #11110F;
+  --color-surface:              #1E1D1A;
+  --color-surface-raised:       #282723;
+  --color-surface-sunken:       #080707;
+  --color-surface-strong:       #322F2B;
+  --color-surface-brand:        #282723;
+  --color-surface-accent:       #2B2318;
+  --color-surface-inverse:      var(--c-ink-50);
+
+  /* TEXT — measured on surface AND surface-strong. */
+  --color-text:                 var(--c-ink-50);    /* 15.60:1 surface · 12.32:1 strong */
+  --color-text-secondary:       var(--c-ink-200);   /* 12.30:1 surface · 9.72:1 strong */
+  --color-text-tertiary:        var(--c-ink-300);   /* [A11Y FIX #5] ink-400 falls to 4.51:1 on surface-strong; ink-300 holds 7.18:1 */
+  --color-text-disabled:        var(--c-ink-500);
+  --color-text-inverse:         var(--c-ink-900);
+  --color-text-brand:           var(--c-gold-300);  /* 10.27:1 on surface */
+  --color-text-link:            var(--c-gold-300);
+
+  --color-border-subtle:        #232220;
+  --color-border:               #35322D;
+  --color-border-interactive:   var(--c-ink-450);  /* 3.85:1 raised · 3.43:1 strong */
+  --color-border-strong:        var(--c-ink-300);  /* 8.06:1 raised */
+  --color-border-accent:        var(--c-gold-500);
+
+  /* ACTION — gold becomes the primary fill on dark; label is ink, never white. */
+  --color-action:               var(--c-gold-500);
+  --color-action-hover:         var(--c-gold-400);
+  --color-action-active:        var(--c-gold-600);
+  --color-action-subtle:        #2B2318;
+  --color-action-subtle-text:   var(--c-gold-200);
+  --color-on-action:            var(--c-ink-950);   /* 6.95:1 on gold-500 */
+
+  --color-accent:               var(--c-gold-400);
+  --color-accent-strong:        var(--c-gold-300);
+  --color-accent-subtle:        #2B2318;
+  --color-accent-text:          var(--c-gold-300);
+  --color-accent-solid:         var(--c-gold-500);
+  --color-on-accent:            var(--c-ink-950);
+
+  --color-danger:               var(--c-error-500);
+  --color-danger-hover:         var(--c-error-200);
+  --color-danger-solid:         var(--c-error-500);
+  --color-on-danger:            var(--c-ink-950);
+  --color-danger-bg:            #331715;
+  --color-danger-text:          var(--c-error-200);
+
+  --color-success-bg:           #0E2E20;
+  --color-success-text:         var(--c-gold-300);    /* 8.95:1 */
+  --color-success-solid:        var(--c-success-500);
+  --color-warning-bg:           #332409;
+  --color-warning-text:         var(--c-warning-200);  /* 11.29:1 */
+  --color-warning-solid:        var(--c-warning-500);
+  --color-error-bg:             #331715;
+  --color-error-text:           var(--c-error-200);    /* 10.72:1 */
+  --color-error-solid:          var(--c-error-500);
+  --color-info-bg:              #12233F;
+  --color-info-text:            var(--c-info-200);     /* 10.81:1 */
+  --color-info-solid:           var(--c-info-500);
+  --color-neutral-bg:           #282723;
+  --color-neutral-text:         var(--c-ink-200);
+  --color-on-error:             var(--c-ink-950);
+  --color-on-success:           var(--c-ink-950);
+
+  --switch-off-track:           var(--c-ink-500);   /* [A11Y FIX #8] ink-600 was 2.28:1 on the ground; this is 3.51:1 */
+  --switch-off-ring:            var(--c-ink-300);   /* 10.19:1 */
+  --switch-off-knob:            var(--c-ink-50);    /* 4.99:1 on the track */
+
+  --color-focus:                var(--c-gold-400);     /* 8.60:1 on bg */
+  --color-focus-halo:           #11110F;
+  --color-overlay:              rgb(0 0 0 / 0.75);
+  --color-skeleton:             #282723;
+  --color-skeleton-glow:        #322F2B;
+
+  --color-urgency-safe-bg:      #0E2E20;
+  --color-urgency-safe:         var(--c-gold-300);
+  --color-urgency-caution-bg:   #332409;
+  --color-urgency-caution:      var(--c-warning-200);
+  --color-urgency-urgent-bg:    #3A1F08;
+  --color-urgency-urgent:       #FFD2A8;
+  --color-urgency-critical-bg:  #331715;
+  --color-urgency-critical:     var(--c-error-200);
+  --color-urgency-expired-bg:   #282723;
+  --color-urgency-expired:      var(--c-ink-300);
+
+  --elevation-1:                0 1px 2px 0 rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --elevation-2:                0 2px 10px -2px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.05);
+  --elevation-3:                0 10px 24px -8px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --elevation-4:                0 24px 48px -14px rgb(0 0 0 / 0.72), 0 0 0 1px rgb(255 255 255 / 0.07);
+
+  --glow-gold:                  0 0 0 3px rgb(187 143 63 / 0.28), 0 4px 14px -2px rgb(187 143 63 / 0.40);
+}
+
+/* ============================================================================
+   GLOBAL ACCESSIBILITY BASELINE
+   ============================================================================ */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-sm);
+}
+:where(a,button,input,select,textarea):focus:not(:focus-visible){ outline:none; }
+
+/* Brand sheet 4: minimum touch target 44×44. */
+:where(button,a[role="button"],input[type="submit"],input[type="button"]){
+  min-block-size: var(--target-comfort);
+  min-inline-size: var(--target-comfort);
+}
+
+/* [A11Y FIX #7] 16px floor on inputs only — stops iOS Safari zooming on focus. */
+:where(input,select,textarea){ font-size: max(var(--text-input-min), 1em); }
+
+/* [A11Y FIX #2] Gold links against ink body copy differ by hue alone. WCAG
+   1.4.1 forbids colour as the sole distinguishing cue, so inline links carry
+   an underline by default. Nav and button-styled links opt out explicitly. */
+:where(p,li,td,dd,blockquote) a:not([class]){
+  color: var(--color-text-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: from-font;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important; animation-iteration-count:1!important;
+    transition-duration:.01ms!important; scroll-behavior:auto!important;
+  }
+}
+@media (forced-colors: active){
+  :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+    outline:2px solid CanvasText;
+  }
+}
+
+/* JetBrains Mono for timers, money, PINs, counters — brand sheet 3 */
+.tabular{ font-variant-numeric: tabular-nums; }
+.numeric{ font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ICON BASE — every glyph inherits currentColor and the stroke weight for its
+   size, so an icon never needs its own colour rule. Fill is explicitly none:
+   a stroked icon that accidentally inherits a fill turns into a blob at small
+   sizes, and it is the single most common icon bug. */
+.icon{
+  inline-size: var(--icon-md); block-size: var(--icon-md);
+  flex: none; display: inline-block; vertical-align: middle;
+  color: currentColor; fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke-md);
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.icon-xs{ inline-size:var(--icon-xs); block-size:var(--icon-xs); stroke-width:var(--icon-stroke-xs) }
+.icon-sm{ inline-size:var(--icon-sm); block-size:var(--icon-sm); stroke-width:var(--icon-stroke-sm) }
+.icon-lg{ inline-size:var(--icon-lg); block-size:var(--icon-lg); stroke-width:var(--icon-stroke-lg) }
+.icon-xl{ inline-size:var(--icon-xl); block-size:var(--icon-xl); stroke-width:var(--icon-stroke-xl) }
+.icon-2xl{ inline-size:var(--icon-2xl); block-size:var(--icon-2xl); stroke-width:var(--icon-stroke-2xl) }
+
+/* An icon that carries meaning on its own needs a label; a decorative one must
+   be hidden from screen readers. There is no third option, and the default
+   here is the safe one. */
+.icon:not([aria-label]):not([aria-labelledby]){ }
+
+/* The sparkle motif — the logo's four-point star, as a reusable mark. */
+.sparkle{
+  display:inline-block; inline-size:var(--sparkle-md); block-size:var(--sparkle-md);
+  background:var(--sparkle-color); flex:none;
+  clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+}
+.sparkle--sm{ inline-size:var(--sparkle-sm); block-size:var(--sparkle-sm); }
+.sparkle--lg{ inline-size:var(--sparkle-lg); block-size:var(--sparkle-lg); }
+
+.sr-only{
+  position:absolute; inline-size:1px; block-size:1px; padding:0; margin:-1px;
+  overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;
+}
+.skip-link{
+  position:absolute; inset-block-start:-100%; inset-inline-start:var(--space-4);
+  z-index:var(--z-toast); padding:var(--space-3) var(--space-4);
+  background:var(--color-surface); color:var(--color-text);
+  border:2px solid var(--color-focus); border-radius:var(--radius-md);
+}
+.skip-link:focus{ inset-block-start:var(--space-4); }

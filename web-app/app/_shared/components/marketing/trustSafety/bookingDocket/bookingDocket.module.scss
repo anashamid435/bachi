@@ -1,0 +1,85 @@
+.section {
+  padding: var(--section-pad) 0;
+  border-top: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-sunken);
+}
+
+.inner {
+  display: grid;
+  gap: 2rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: end;
+    column-gap: 3rem;
+  }
+}
+
+.aside {
+  display: grid;
+  gap: 1.5rem;
+
+  @media (min-width: 1024px) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: end;
+    column-gap: 3rem;
+  }
+}
+
+// Scoped so it outranks the shared Eyebrow's own `margin: 0`.
+.aside .eyebrow {
+  margin-bottom: 0.75rem;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.titleAccent {
+  display: block;
+  font-style: normal;
+  color: var(--color-text-accent);
+}
+
+.asideEnd {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.asideBody {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+
+  @media (min-width: 1024px) {
+    max-width: 46ch;
+  }
+}
+
+.panelSlot {
+  min-width: 0;
+
+  @media (min-width: 1024px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.panel {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 4rem;
+  }
+}

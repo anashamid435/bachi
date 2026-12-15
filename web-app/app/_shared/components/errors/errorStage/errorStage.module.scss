@@ -1,0 +1,91 @@
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(45% 55% at 0% 0%, var(--color-glow), transparent 70%),
+    radial-gradient(35% 45% at 100% 100%, var(--color-glow), transparent 70%),
+    var(--color-bg-primary);
+
+  // Two faint gold arcs, top-left and bottom-right.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-border-gold-soft);
+    border-radius: 50%;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  &::before {
+    width: 46rem;
+    left: -14rem;
+    top: -28rem;
+  }
+
+  &::after {
+    width: 32rem;
+    right: -18rem;
+    bottom: -22rem;
+  }
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(2rem, 1rem + 4vw, 5.5rem);
+  padding-top: var(--spacing-3xl);
+  padding-bottom: var(--spacing-3xl);
+
+  @media (min-width: 1100px) {
+    padding-left: max(var(--page-gutter), 7rem);
+    padding-right: max(var(--page-gutter), 7rem);
+  }
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.body {
+  max-width: 28rem;
+  font-size: var(--text-lede);
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+
+  p {
+    margin: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 899px) {
+  .inner {
+    grid-template-columns: 1fr;
+  }
+}

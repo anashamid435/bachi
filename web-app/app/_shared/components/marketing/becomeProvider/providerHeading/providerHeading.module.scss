@@ -1,0 +1,28 @@
+// Every live section heading is a 40px title with a 16px lede, a 12px gap and
+// an ink-300 eyebrow; the shared SectionHeading is 44px / 18px / 14px with an
+// ink-200 eyebrow. These overrides match live until the shared one is aligned
+// (reported to the coordinator). Element selectors are used because the
+// shared module's class names are not reachable from here.
+div.heading {
+  margin-bottom: 2.5rem;
+
+  > div:first-child {
+    gap: 0.75rem;
+    max-width: 36.6rem;
+  }
+
+  > div:first-child > p:first-child {
+    color: var(--color-text-tertiary);
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 1.52rem + 1.09vw, 2.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  > div:first-child > p:last-child {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+}

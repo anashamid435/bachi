@@ -1,0 +1,115 @@
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--page-gutter) var(--spacing-xl);
+  overflow-y: auto;
+  background:
+    radial-gradient(120% 60% at 0% 0%, var(--color-glow), transparent 60%),
+    var(--color-bg-primary);
+  animation: menu-in var(--transition-normal) both;
+
+  // The faint gold arc in the lower half.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 10%;
+    top: 58%;
+    width: 160%;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4rem;
+  margin-bottom: var(--spacing-lg);
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr auto;
+  align-items: center;
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  text-decoration: none;
+
+  svg {
+    color: var(--color-text-tertiary);
+    transition: transform var(--transition-fast);
+  }
+
+  &:hover svg,
+  &[aria-current='page'] svg {
+    color: var(--color-text-accent);
+    transform: translateX(3px);
+  }
+}
+
+.number {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--color-text-accent);
+}
+
+.label {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: var(--spacing-2xl);
+}
+
+.signIn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-full);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}

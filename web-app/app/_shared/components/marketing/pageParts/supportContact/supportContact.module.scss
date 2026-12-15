@@ -1,0 +1,117 @@
+.contact {
+  padding-block: clamp(3rem, 2rem + 5vw, 6rem);
+  background: var(--color-bg-sunken);
+}
+
+.inner {
+  display: grid;
+  gap: 2.5rem;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    align-items: center;
+    gap: 4rem;
+  }
+}
+
+.copy {
+  display: grid;
+  gap: 2rem;
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 1.52rem + 1.09vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+
+.body {
+  max-width: 52ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+.details {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0 0 2rem;
+}
+
+.detail {
+  display: grid;
+  gap: 0.25rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.label {
+  font-size: var(--text-overline);
+  line-height: 1.7;
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.value {
+  margin: 0;
+  font-size: clamp(1.125rem, 1.11rem + 0.156vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
+.email {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 4px;
+  transition: color var(--transition-fast);
+
+  &:hover {
+    color: var(--color-text-accent);
+  }
+}
+
+.enquiryValue {
+  margin: 0;
+}
+
+.enquiries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enquiry {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-small);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+// Landscape on small screens, square beside the copy.
+.frame {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  margin-top: 2rem;
+  overflow: clip;
+  border-radius: var(--radius-xl);
+
+  @media (min-width: 1024px) {
+    aspect-ratio: 1;
+    margin-top: 0;
+  }
+}
+
+.photo {
+  object-fit: cover;
+}

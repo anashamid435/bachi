@@ -1,0 +1,33 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+// The wordmark drawn in the current logo colour through the SVG as a mask.
+.mark {
+  display: block;
+  height: 100%;
+  aspect-ratio: 787.76 / 397.18; // the SVG's viewBox
+  background-color: var(--logo-fill);
+  -webkit-mask: var(--logo-mask) center / contain no-repeat;
+  mask: var(--logo-mask) center / contain no-repeat;
+  transition: background-color var(--transition-normal);
+}
+
+// Header size: 54px tall on desktop, as on the live site.
+.logo--md {
+  height: 3.375rem;
+}
+
+// Footer size.
+.logo--sm {
+  height: 2.875rem;
+}
+
+@media (max-width: 767px) {
+  .logo--md {
+    height: 2.25rem;
+  }
+}

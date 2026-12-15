@@ -1,0 +1,232 @@
+$ease-standard: cubic-bezier(0.2, 0, 0, 1);
+$ease-spring: cubic-bezier(0.32, 1.18, 0.42, 1);
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(2.5rem, 5.5vh, var(--section-pad)) 0;
+  background: var(--color-bg-primary);
+}
+
+// A warm glow top-left and one large hairline arc bottom-right.
+.ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(58% 46% at 12% 8%, var(--color-bg-accent) 0%, transparent 68%);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 88%;
+    left: 88%;
+    width: 58rem;
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in srgb, var(--c-gold-500) 16%, transparent);
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+}
+
+.panelSlot {
+  margin-top: 0.5rem;
+}
+
+.panel {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.switchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+// --- The switch ----------------------------------------------------------
+.switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-sunken);
+}
+
+.thumb {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  z-index: 0;
+  width: calc(50% - 0.25rem);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+  transition: translate 220ms $ease-spring;
+
+  .switch[data-view='bachi'] & {
+    border: 1px solid var(--color-border-accent);
+    background: var(--color-bg-accent);
+    translate: 100%;
+  }
+}
+
+.option {
+  position: relative;
+  z-index: 1;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition: color 140ms $ease-standard;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &[aria-selected='true'] {
+    color: var(--color-text-primary);
+  }
+
+  .switch[data-view='bachi'] &[aria-selected='true'] {
+    color: var(--color-text-accent);
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--color-text-tertiary);
+}
+
+// --- The rows ------------------------------------------------------------
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  padding: clamp(0.75rem, 1.6vh, 1.25rem) 0;
+  border-top: 1px solid var(--color-border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  // Two columns: the last row of the right-hand column closes too.
+  @media (min-width: 1024px) {
+    &:nth-last-child(2) {
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+}
+
+.rowIndex {
+  padding-top: 0.15em;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0.08em;
+  color: var(--color-text-tertiary);
+}
+
+.rowIcon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--color-text-tertiary);
+  transition: color 140ms $ease-standard;
+
+  .rows[data-view='bachi'] & {
+    color: var(--color-text-accent);
+  }
+}
+
+.rowText {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rowTitle {
+  margin: 0;
+  font-size: var(--text-h4);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: var(--color-text-primary);
+  text-wrap: pretty;
+
+  .rows[data-view='directory'] & {
+    color: var(--color-text-secondary);
+  }
+}
+
+// Both answers share one grid cell; the one not in view fades out.
+.rowLines {
+  display: grid;
+}
+
+.rowLine {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+  transition:
+    opacity 220ms $ease-standard,
+    translate 220ms $ease-spring,
+    visibility 0s linear;
+  transition-delay: calc(var(--row-index, 0) * 45ms);
+
+  &[data-answer='directory'] {
+    font-style: italic;
+    color: var(--color-text-tertiary);
+    text-decoration: line-through 1px var(--color-text-tertiary);
+  }
+
+  .rows[data-view='bachi'] &[data-answer='directory'],
+  .rows[data-view='directory'] &[data-answer='bachi'] {
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb,
+  .option,
+  .rowIcon,
+  .rowLine {
+    transition: none;
+  }
+}
