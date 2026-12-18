@@ -1,38 +1,40 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { RedisConfig } from '@/config/redis.config';
-import { ExampleProcessor } from './example.processor';
-import { DEFAULT_QUEUE } from './queue.constants';
+import type { QueueConfig } from '@/config/queue.config';
+import type { RedisConfig } from '@/config/redis.config';
+import { redisOptionsFromUrl } from '@/redis/redis-connection';
+import { DEFAULT_QUEUE, DOMAIN_EVENTS_QUEUE } from './queue.constants';
 import { QueueService } from './queue.service';
 
+/**
+ * BullMQ on its own Redis connection. Queues can be written from any role;
+ * a job processor is registered only where `runsJobs()` is true (every role
+ * but `api`), in the module that owns it.
+ */
 @Global()
 @Module({
   imports: [
     BullModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => {
-        const url = new URL(
-          configService.get<RedisConfig>('redis')?.url ??
-            'redis://localhost:6379',
-        );
-        return {
-          connection: {
-            host: url.hostname,
-            port: url.port ? Number(url.port) : 6379,
-            username: url.username || undefined,
-            password: url.password || undefined,
-            db: url.pathname.length > 1 ? Number(url.pathname.slice(1)) : 0,
-            tls: url.protocol === 'rediss:' ? {} : undefined,
-            // BullMQ requires this to be null for its blocking connections.
-            maxRetriesPerRequest: null,
-          },
-        };
-      },
+      useFactory: (configService: ConfigService) => ({
+        prefix: configService.get<QueueConfig>('queue')?.prefix ?? 'bull',
+        connection: {
+          ...redisOptionsFromUrl(
+            configService.get<RedisConfig>('redis')?.url ??
+              'redis://localhost:6379',
+          ),
+          // BullMQ requires this to be null for its blocking connections.
+          maxRetriesPerRequest: null,
+        },
+      }),
     }),
-    BullModule.registerQueue({ name: DEFAULT_QUEUE }),
+    BullModule.registerQueue(
+      { name: DEFAULT_QUEUE },
+      { name: DOMAIN_EVENTS_QUEUE },
+    ),
   ],
-  providers: [QueueService, ExampleProcessor],
+  providers: [QueueService],
   exports: [QueueService, BullModule],
 })
 export class QueueModule {}

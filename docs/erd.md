@@ -12,6 +12,9 @@ erDiagram
     USER ||--o{ REVIEW : "writes"
     USER ||--o{ MESSAGE : "sends"
     USER ||--o{ NOTIFICATION : "receives"
+    USER ||--o{ ADMIN_NOTIFICATION_READ : "reads alerts (as admin)"
+    ADMIN_NOTIFICATION ||--o{ ADMIN_NOTIFICATION_READ : "read by each admin"
+    USER ||--o{ PLATFORM_SETTINGS_VERSION : "saves (as elevated admin)"
     USER ||--o{ ADMIN_ACTION_LOG : "performs (as admin)"
     USER ||--o{ SAVED_ADDRESS : "saves (as customer)"
     USER ||--o{ TAX_REMITTANCE : "records (as admin)"
@@ -325,11 +328,12 @@ erDiagram
 
     MUTATION_KEY {
         uuid id PK
-        uuid actor_id
-        string operation
-        string key "unique with actor and operation"
-        string payload_hash
-        jsonb result "atomically stored with the mutation"
+        uuid actor_id "no FK"
+        string operation "e.g. booking.request"
+        string key "Idempotency-Key header; unique with actor and operation"
+        string payload_hash "sha256 of the body, keys sorted"
+        jsonb result "the first answer, stored in the same transaction as the write"
+        datetime created_at
     }
 
     PACKAGE_MEDIA {
@@ -882,16 +886,31 @@ erDiagram
         boolean is_mandatory "critical categories cannot be disabled"
     }
 
-    MARKETPLACE_SETTING_VERSION {
-        uuid id PK
-        string key "dispute_window_hours | provider_response_hours | auto_completion_grace_hours | reimbursement_receipt_threshold | reimbursement_cap | refund_elevated_threshold | balance_adjustment_elevated_threshold | email_reminder_times | message_email_debounce"
-        enum scope "global | category"
-        uuid scope_id FK "category_id when scope=category"
-        int version
-        jsonb value "typed and validated by the setting schema"
-        datetime effective_from
-        uuid created_by_admin_id FK
+    PLATFORM_SETTINGS_VERSION {
+        int version PK "1, 2, 3...; version 1 is Starting values"
+        jsonb setting_values "every group, e.g. fees: providerCommissionPercent, customerServiceFeePercent"
+        string note "why it changed"
+        uuid saved_by_id FK "null for version 1"
         datetime created_at
+    }
+
+    ADMIN_NOTIFICATION {
+        uuid id PK
+        string kind "from admin-notification-kinds.ts"
+        string source_key "unique: a repeated alert stores nothing"
+        string title
+        text body
+        string href "admin panel path"
+        enum section "needs_action | updates"
+        enum audience "all | elevated"
+        boolean urgent
+        datetime created_at
+    }
+
+    ADMIN_NOTIFICATION_READ {
+        uuid notification_id PK, FK
+        uuid admin_id PK, FK
+        datetime read_at
     }
 
     NOTIFICATION {
@@ -948,18 +967,20 @@ erDiagram
 - V1 enforces exactly one active provider allocation per checkout and payment. `BOOKING_PROVIDER_ALLOCATION` preserves provider-level commission, payout, and refund records; V2 can group multiple providers under one shared payment — see [04-booking-system](./requirements/04-booking-system.md#multi-provider-booking-boundary) and [05-payments-and-payouts](./requirements/05-payments-and-payouts.md#multi-provider-payment-split).
 - A provider account gets a `PROVIDER_PROFILE` and a `draft` `PROVIDER_APPLICATION` at signup. The listing is saved into the draft's `snapshot` section by section from the dashboard checklist (profile, packages, availability, insurance), in any order; each insurance certificate holds the id of its own private proof file. Category answers are stored with the schema version they were checked against. Submitting freezes the application as `pending`. At most one `draft` or `pending` application exists per provider. Rejected and changes-requested decisions both support a new copied draft while preserving prior history. Approval imports packages into the separate live catalog. `SERVICE_CATEGORY.requires_insurance` says whether a provider offering the category needs a certificate.
 - `PROVIDER_APPLICATION` retains each submitted version, review decision, and reason. Provider and package media are separate galleries. `SERVICE_PACKAGE.description` remains general description; `whats_included` records the included items separately.
-- `MARKETPLACE_SETTING_VERSION` holds the admin-editable operational settings, with one immutable row per version. Specialized configuration tables retain their own versions; every admin change also creates an `ADMIN_ACTION_LOG` entry. Confirmed bookings keep their snapshotted dispute window and fee/policy values.
+- `PLATFORM_SETTINGS_VERSION` (`platform_settings_versions`, built 15 December 2026) holds the admin-editable platform settings: one row per saved version holding every settings group, never updated or deleted (a trigger refuses UPDATE, DELETE and TRUNCATE). The migration writes version 1, "Starting values" (provider commission 8%, customer service fee 7%); the code defaults (`DEFAULT_SETTINGS`) are the same values and fill any group a version lacks. Other groups arrive with their features. Specialized configuration tables retain their own versions; every admin change also creates an `ADMIN_ACTION_LOG` entry. Confirmed bookings keep their snapshotted dispute window and fee/policy values. The provider's 24-hour response time is a code constant (`BOOKING_RESPONSE_HOURS`), not a setting.
+- `ADMIN_NOTIFICATION` is one alert for the admin team, written in the same transaction as the decision it reports (`AdminNotificationsService.notify`); `source_key` is unique, so a retried job or webhook stores it once. Each row copies its kind's section, audience and urgent flag from the kinds catalogue. `ADMIN_NOTIFICATION_READ` records read state per admin.
+- Built on Day 2 without foreign keys to `USER`, because accounts are migrated on Days 3–4: `ADMIN_NOTIFICATION_READ.admin_id` and `PLATFORM_SETTINGS_VERSION.saved_by_id` get theirs then. `MUTATION_KEY.actor_id` and `ANALYTICS_EVENT.actor_id` never get one. `dev_core_check_items` is a throwaway table behind the `/dev/core-check` routes and is not part of the model.
 - `MARKET` controls service locations. `TAX_REGISTRATION` is Bachi's jurisdiction pre-check before tax calculation. `TAX_REMITTANCE` records tax paid, so collected, remitted, and outstanding amounts can be reported by jurisdiction and period.
 - `PROMO_CODE_REDEMPTION` supports enforcing total and per-customer limits. Exclusion tables prevent use with excluded categories or providers.
 - Revoking a fraudulent promo redemption preserves its history; linked accounts can be recorded in `ACCOUNT_FLAG` for admin review. `PAYMENT.processing_fee_amount` supports reporting unrecoverable Stripe fees after refunds.
 - `REVIEW.booking_id` is unique: one review per completed booking. A review posted during an open dispute keeps that context for moderation. An allocation can produce a later tip payout after the booking payout.
 - A provider decline or response timeout cancels the uncaptured `PAYMENT` authorization; neither creates a `REFUND`.
 - `PAYOUT.eligible_at` is computed as `BOOKING.service_completed_at` + the booking's dispute window (48h default) — see [05-payments-and-payouts](./requirements/05-payments-and-payouts.md#payout-timing-locked-decision--client-confirmed-2026-09-01) — not copied from `booking.completed_at`.
-- `BOOKING_LINE_ITEM` is the core of the fee/tax architecture. Every price component is a row carrying its own `commissionable`, `service_fee_base`, and `taxable` flags, so the 2026-08-27 fee rules (15% provider commission on service + paid add-ons; 0% on tips, tax, and genuine travel reimbursements) are *data*, not code. When the CPA rules on travel-fee and service-fee taxability, the change is a `TAX_RULE` / `PLATFORM_FEE_CONFIG` row — not a checkout rebuild.
+- `BOOKING_LINE_ITEM` is the core of the fee/tax architecture. Every price component is a row carrying its own `commissionable`, `service_fee_base`, and `taxable` flags, so the 2026-08-27 fee rules (15% provider commission on service + paid add-ons; 0% on tips, tax, and genuine travel reimbursements) are _data_, not code. When the CPA rules on travel-fee and service-fee taxability, the change is a `TAX_RULE` / `PLATFORM_FEE_CONFIG` row — not a checkout rebuild.
 - The **5% customer service fee is a `platform_service_fee` line item with `allocation_id = null`** — it is platform revenue, not a provider deduction, so it must never be netted out of `BOOKING_PROVIDER_ALLOCATION`. Gross platform fee for a booking = sum of `platform_service_fee` lines + sum of `BOOKING_LINE_ITEM.commission_amount`.
 - `PLATFORM_FEE_CONFIG` is resolved most-specific-first at checkout (provider → category → global) and the resolved row id is stamped onto each line item, so a later rate change never rewrites historical bookings. **V1 seeds and exposes only the global row** — the `scope` column and resolution order exist so category/provider overrides are a settings screen later, not a migration.
 - `CANCELLATION_POLICY_VERSION` is **snapshotted onto the booking at confirmation** (`BOOKING.cancellation_policy_version_id`). Admin editing the tiers changes future bookings only — same locked-at-confirmation principle as package price.
-- **Service-fee refundability is keyed on who cancelled, not on the tier.** The client's decision is "the 5% is non-refundable when the *customer* cancels, at every tier including the 100% one," so the flag sits on the policy version (`service_fee_refundable_on_customer_cancel`, default false) rather than on each tier. Provider-caused cancellations, replacement failures, and Bachi-blocked bookings always return the fee in full; a dispute resolution is admin's determination.
+- **Service-fee refundability is keyed on who cancelled, not on the tier.** The client's decision is "the 5% is non-refundable when the _customer_ cancels, at every tier including the 100% one," so the flag sits on the policy version (`service_fee_refundable_on_customer_cancel`, default false) rather than on each tier. Provider-caused cancellations, replacement failures, and Bachi-blocked bookings always return the fee in full; a dispute resolution is admin's determination.
 - **Event timing needs a time, not just a date.** `event_date` alone can't answer "is this inside 72 hours" or "when should the booking auto-complete," so the booking carries `event_start_at` and `scheduled_end_at` as event-local datetimes: the tier math runs against the start, the auto-completion fallback against the end plus a grace period. `event_date` stays for display, search, and the insurance-validity check.
 - **Payout eligibility is a timestamp, not a status.** `PAYOUT.eligible_at = BOOKING.service_completed_at + dispute window` and is computed independently of the booking's status field, so a late customer confirmation, an auto-completion, or an admin state edit can't accidentally re-open or re-arm the clock. On a cancellation with a retained amount, `eligible_at` is set to the **original event date** instead.
 - `REFUND.commission_refunded` exists specifically to implement the prorated-commission-on-refund decision — never assume commission is untouched by a refund. With line items, proration is computed **per `REFUND_LINE`**, because different lines carry different commission and tax treatment (a refund that returns a travel reimbursement reverses $0 of commission).
@@ -973,6 +994,6 @@ erDiagram
 - `CHARGEBACK` is separate from `DISPUTE`: a dispute is customer-vs-provider inside Bachi, a chargeback is bank-initiated against the payment and can land after payout. Both can hold a payout; only a chargeback can produce a `chargeback_clawback`.
 - **Stripe's fees are recorded, never recomputed** (added 2026-09-15 for the client's CPA). `PAYMENT.stripe_fee` / `net_amount` come from the charge's balance transaction; `REFUND.stripe_fee_retained` records the processing fee Stripe keeps on a refund; `CHARGEBACK.stripe_dispute_fee` records the dispute fee. A rate-card estimate would not tie to Stripe's own reporting — international cards, Connect pricing, and partial refunds all move the real number. These three fields are what make the "absorbed cost" reporting in [10-analytics-and-tracking](./requirements/10-analytics-and-tracking.md) sourceable rather than notional.
 - **Provider tax identity lives on `PROVIDER_PROFILE`, but the TIN does not.** Bachi stores entity type, legal name, tax address, `tax_id_last4`, and `tax_id_status`; the full SSN/EIN stays with Stripe, which also performs IRS name/TIN matching ([14-external-dependencies §1.8](./requirements/14-external-dependencies-and-verification.md#18-provider-tax-information-w-9--tin-collection-under-accounts-v2--verified-2026-09-15-and-it-exposes-a-gap)). `tax_id_status` mirrors Stripe's own form states — `missing` / `provided` (platform-supplied, unverified) / `verified` / `mismatch` — so the admin view shows what the IRS will actually accept, not just what was entered.
-- **Two addresses, two purposes.** `BOOKING.tax_address` is the *event* location and drives tax sourcing; `PROVIDER_PROFILE.tax_address` is the provider's *business* address and drives 1099 filing. State-level activity reporting reads both — it is not derivable from either alone.
+- **Two addresses, two purposes.** `BOOKING.tax_address` is the _event_ location and drives tax sourcing; `PROVIDER_PROFILE.tax_address` is the provider's _business_ address and drives 1099 filing. State-level activity reporting reads both — it is not derivable from either alone.
 - `PROVIDER_PROFILE.payouts_blocked_reason` exists so "payouts blocked" is actionable. Incomplete identity verification and missing tax information are different blockers with different fixes, and Stripe disables payouts for the second at $600 in charges.
 - This ERD is scoped to Phase 1 (MVP). Phase 2 (AI assistant) is expected to read from `SERVICE_PACKAGE`, `PROVIDER_PROFILE`, and `REVIEW` rather than requiring new core entities — see [12-future-phase-ai-assistant](./requirements/12-future-phase-ai-assistant.md).

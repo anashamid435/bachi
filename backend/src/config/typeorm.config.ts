@@ -1,23 +1,30 @@
-import { registerAs } from '@nestjs/config';
-import { DataSource, DataSourceOptions } from 'typeorm';
-import * as dotenv from 'dotenv';
+import { join } from 'node:path';
+import type { DataSourceOptions } from 'typeorm';
 
-const ENV = process.env.NODE_ENV || '';
+/** `ts` under ts-node (the migration CLI in development), `js` once compiled. */
+const SOURCE_EXT = __filename.endsWith('.ts') ? 'ts' : 'js';
 
-dotenv.config({ path: ENV ? `.env.${ENV}` : `.env` });
-
-const config = {
-  type: 'postgres',
-  host: process.env.DATABASE_HOST || 'localhost',
-  port: parseInt(process.env.DATABASE_PORT || '5432'),
-  username: process.env.DATABASE_USERNAME || 'postgres',
-  password: process.env.DATABASE_PASSWORD || '1234',
-  database: process.env.DATABASE_NAME || 'template',
-  entities: ['dist/**/*.entity{.ts,.js}'],
-  migrations: ['dist/migrations/*{.ts,.js}'],
-  autoLoadEntities: true,
-  synchronize: false,
-};
-
-export default registerAs('typeorm', () => config);
-export const connectionSource = new DataSource(config as DataSourceOptions);
+/**
+ * Connection options shared by the migration CLI (`database/data-source.ts`).
+ * The app itself connects through `TypeOrmModule` with the same values from
+ * `database.config.ts`. The schema only ever changes through migrations.
+ */
+export function buildDataSourceOptions(
+  env: NodeJS.ProcessEnv = process.env,
+): DataSourceOptions {
+  const srcRoot = join(__dirname, '..');
+  return {
+    type: 'postgres',
+    host: env.DATABASE_HOST || 'localhost',
+    port: Number(env.DATABASE_PORT || 5432),
+    username: env.DATABASE_USERNAME,
+    password: env.DATABASE_PASSWORD,
+    database: env.DATABASE_NAME,
+    synchronize: false,
+    // UUID defaults use the built-in gen_random_uuid(); nothing to install.
+    uuidExtension: 'pgcrypto',
+    entities: [join(srcRoot, '**', `*.entity.${SOURCE_EXT}`)],
+    migrations: [join(srcRoot, 'migrations', `*.${SOURCE_EXT}`)],
+    migrationsTableName: 'migrations',
+  };
+}

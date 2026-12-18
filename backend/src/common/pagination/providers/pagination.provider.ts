@@ -8,105 +8,67 @@ import {
   Repository,
   SelectQueryBuilder,
 } from 'typeorm';
-import { PaginationQueryDto } from '../dtos/pagination-query.dto';
+import {
+  DEFAULT_PAGE_SIZE,
+  PaginationQueryDto,
+} from '../dtos/pagination-query.dto';
 import { Paginated } from '../interfaces/paginated.interface';
 
+/**
+ * Pages a table in the database: the rows are sorted, cut and counted by SQL,
+ * never in memory. Always pass an order that ends on a unique column, so
+ * pages never repeat or skip a row.
+ */
 @Injectable()
 export class PaginationProvider {
-  constructor() {}
-
-  public async paginateQuery<T extends ObjectLiteral>(
+  async paginateQuery<T extends ObjectLiteral>(
     paginationQuery: PaginationQueryDto,
     repository: Repository<T>,
     whereCondition?: FindOptionsWhere<T>[] | FindOptionsWhere<T>,
     relations?: FindOptionsRelations<T> | FindOptionsRelationByString,
     order?: FindOptionsOrder<T>,
   ): Promise<Paginated<T>> {
-    const limit = paginationQuery.limit || 10;
-    const page = paginationQuery.page || 1;
-    const skip = (page - 1) * limit;
-
-    let results: T[] = [];
-    let totalItems = 0;
-
-    // Standard pagination if no specific conversation ID is provided
-    [results, totalItems] = await repository.findAndCount({
+    const { page, limit } = pageOf(paginationQuery);
+    const [results, totalItems] = await repository.findAndCount({
       where: whereCondition,
-      relations: relations,
-      order: order,
-      skip: skip,
+      relations,
+      order,
+      skip: (page - 1) * limit,
       take: limit,
     });
-
-    const finalResponse = {
-      data: results,
-      meta: {
-        itemsPerPage: limit,
-        totalItems: totalItems,
-        currentPage: page,
-        totalPages: Math.ceil(totalItems / limit),
-      },
-    };
-
-    return finalResponse;
+    return toPaginated(results, totalItems, page, limit);
   }
 
-  public async paginateQueryBuilder<T extends ObjectLiteral>(
+  async paginateQueryBuilder<T extends ObjectLiteral>(
     queryBuilder: SelectQueryBuilder<T>,
     paginationQuery: PaginationQueryDto,
-    specificObject?: T,
   ): Promise<Paginated<T>> {
-    const limit = paginationQuery.limit || 10;
-    const page = paginationQuery.page || 1;
-    const skip = (page - 1) * limit;
-
-    let results: T[] = [];
-    let totalItems = 0;
-    if (specificObject) {
-      queryBuilder.andWhere('chat.id != :first_id', {
-        first_id: specificObject.id,
-      });
-      if (page === 1) {
-        // Fetch remaining Objects with pagination
-        const [remainingObjects, remainingCount] = await queryBuilder
-          .skip(skip)
-          .take(limit - (specificObject ? 1 : 0))
-          .getManyAndCount();
-
-        // Combine specific Object with the remaining paginated results
-        if (specificObject) {
-          results = [specificObject, ...remainingObjects];
-        } else {
-          results = remainingObjects;
-        }
-        totalItems = remainingCount + (specificObject ? 1 : 0);
-      } else {
-        // Fetch remaining Objects with pagination
-        const [remainingObjects, remainingCount] = await queryBuilder
-          .skip(skip - 1)
-          .take(limit)
-          .getManyAndCount();
-        results = remainingObjects;
-        totalItems = remainingCount + (specificObject ? 1 : 0);
-      }
-    } else {
-      // Apply pagination to the query
-      [results, totalItems] = await queryBuilder
-        .skip(skip)
-        .take(limit)
-        .getManyAndCount();
-    }
-
-    const finalResponse = {
-      data: results,
-      meta: {
-        itemsPerPage: limit,
-        totalItems: totalItems,
-        currentPage: page,
-        totalPages: Math.ceil(totalItems / limit),
-      },
-    };
-
-    return finalResponse;
+    const { page, limit } = pageOf(paginationQuery);
+    const [results, totalItems] = await queryBuilder
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+    return toPaginated(results, totalItems, page, limit);
   }
+}
+
+function pageOf(query: PaginationQueryDto): { page: number; limit: number } {
+  return { page: query.page || 1, limit: query.limit || DEFAULT_PAGE_SIZE };
+}
+
+function toPaginated<T>(
+  data: T[],
+  totalItems: number,
+  currentPage: number,
+  itemsPerPage: number,
+): Paginated<T> {
+  return {
+    data,
+    meta: {
+      itemsPerPage,
+      totalItems,
+      currentPage,
+      totalPages: Math.ceil(totalItems / itemsPerPage),
+    },
+  };
 }

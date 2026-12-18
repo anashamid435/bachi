@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 import { RedisConfig } from '@/config/redis.config';
 import { CacheService } from './cache.service';
+import { redisOptionsFromUrl } from './redis-connection';
 import { REDIS_CLIENT } from './redis.constants';
 
 @Global()
@@ -14,7 +15,8 @@ import { REDIS_CLIENT } from './redis.constants';
         const config = configService.get<RedisConfig>('redis');
         // lazyConnect keeps app boot clean when Redis is not yet reachable;
         // the connection opens on the first command.
-        return new Redis(config?.url ?? 'redis://localhost:6379', {
+        return new Redis({
+          ...redisOptionsFromUrl(config?.url ?? 'redis://localhost:6379'),
           lazyConnect: true,
         });
       },

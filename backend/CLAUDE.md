@@ -17,18 +17,27 @@ NestJS 11 authentication template with PostgreSQL, TypeORM, JWT auth, admin mana
 
 ```
 src/
-├── config/          # registerAs config factories + Joi env validation
-├── common/          # Shared decorators, interceptors, middleware, transformers, error handlers, pagination
+├── config/          # registerAs config factories + Joi env validation; load-env.ts
+├── common/          # Decorators, filters, pipes, helpers, idempotency, interceptors, middleware, pagination
 ├── database/
+│   ├── data-source.ts  # The migration CLI's data source
 │   └── seeds/       # Standalone ts-node seeders (run outside NestJS bootstrap)
+├── migrations/      # Hand-written or generated TypeORM migrations
 ├── auths/           # Auth module (login, refresh, password reset, guards)
 ├── users/           # User module (signup, profile update)
 ├── admin/           # Admin module (admin login, user management)
 ├── mails/           # Mail module (SMTP + EJS templates)
 ├── files/           # Private uploads (S3) and signed-link access
 ├── events/          # Typed domain events, queue worker, analytics_events
+├── redis/           # Shared ioredis client, CacheService
+├── queue/           # BullMQ queues, QueueService
+├── throttle/        # Redis throttle store, per-IP and per-account guards
+├── admin-notifications/  # Admin alerts (stored; the bell comes on Day 16)
+├── settings/        # Versioned platform settings (PlatformSettingsService)
+├── dev/             # Test-tool routes, registered only when testToolsOn()
 ├── app.module.ts    # Root module: ConfigModule, TypeOrmModule, JWT, guards
-└── main.ts          # Bootstrap: CORS, ValidationPipe, Swagger
+├── main.ts          # HTTP entry: CORS, OneMessageValidationPipe, AllExceptionsFilter, Swagger
+└── worker.ts        # Jobs-only entry (APP_ROLE=worker)
 ```
 
 ## Conventions
@@ -69,19 +78,35 @@ export interface FooConfig {
   bar: string;
 }
 
-export default registerAs(
-  'foo',
-  (): FooConfig => ({
-    bar: process.env.FOO_BAR || 'default',
-  }),
-);
+export default registerAs('foo', (): FooConfig => ({
+  bar: process.env.FOO_BAR || 'default',
+}));
 ```
 
 Configs are loaded in `app.module.ts` via `ConfigModule.forRoot({ load: [...] })`. Env vars are validated in `src/config/env.validation.ts` using Joi.
 
 ### Error handling
 
-Use `handleError` from `@/common/error-handlers/error.handler` in catch blocks.
+`AllExceptionsFilter` (`src/common/filters/`, set in `main.ts`) gives every error one shape, `{ statusCode, message, ... }`. Nest exceptions keep their body, so extra fields such as `code` and `retryAfterSeconds` reach the apps. Requests Express could not read (bad JSON, bad URL encoding, too large) get a plain sentence instead of the parser's wording. Anything else is logged with its stack and answered 500 with `SERVER_ERROR_MESSAGE`, never internal details. Throw Nest exceptions with a plain sentence and, where the apps act on it, a `code`. `handleError` (`@/common/error-handlers/error.handler`) is the scaffold's older helper for catch blocks.
+
+### Validation
+
+`OneMessageValidationPipe` (`src/common/pipes/`, set in `main.ts`; never Nest's stock `ValidationPipe`) runs with `whitelist`, `forbidNonWhitelisted`, `transform` and `enableImplicitConversion`. Each failing field gets one sentence: the first rule that failed, reading decorators top to bottom. A field that was not sent never gets a size rule (`maxLength`, `min`, `arrayMaxSize`, …): our own written sentence wins, then a built-in rule. An unknown field is "`<field>` is not a field this request takes." Write a `message` on each rule, top rule first.
+
+### Request helpers
+
+- `@ReqContext()` gives `{ ipAddress, userAgent }` for audit rows and terms acceptances; `@ActiveSessionId()` the session id the access token belongs to (filled from Day 3).
+- `forEachDue({ label, fetchBatch, cursorOf, handle })` (`src/common/helpers/for-each-due.helper.ts`) is the hourly sweep helper: keyset batches of 100, and one row's failure is logged and counted without stopping the rest.
+- `testToolsOn()` (`src/common/helpers/test-tools.helper.ts`) is on outside production, or with `TEST_TOOLS_ENABLED=true` (`false` turns it off anywhere). Every `/dev/...` module is registered in `app.module.ts` only when it is on. `/dev/core-check` (Day 2 checks) is throwaway: delete it once Days 4–8 give real routes for these.
+- `withTimeout(promise, ms, label)` gives up on slow work without cancelling it. `escapeLike(text)` makes search text safe in `LIKE`/`ILIKE … ESCAPE '\'`.
+
+### Pagination
+
+Tables take `PaginationQueryDto` (`page` from 1, `limit` 10 by default and at most 100, optional `search`) and return `Paginated<T>` = `{ data, meta: { itemsPerPage, totalItems, currentPage, totalPages } }` from `PaginationProvider`. The database sorts, cuts and counts: always order on a unique column last (e.g. `created_at DESC, id DESC`). Website Load More lists may return `{ items, total, page, limit }`; keep one shape per kind. Responses are wrapped in `{ data }` by `DataResponseInterceptor`, so a page arrives as `{ data: { data, meta } }`.
+
+### Idempotent writes
+
+Booking, money, quote, package and form writes take an `Idempotency-Key` header: `@IdempotencyKey() key` checks it (1–100 characters, `[A-Za-z0-9_-]`, otherwise 400 `idempotency_key_invalid`). Inside the write's transaction, call `MutationIdempotencyService.execute(manager, actorId, operation, key, payload, work)`. It takes an advisory lock on (actor, operation, key) and stores the answer in `mutation_keys` with the write. A retry with the same body gets the first answer; the same key with a different body is 409 `idempotency_key_reused`. The website and admin send a fresh key per user action and reuse it on retry.
 
 ### Request logging
 
@@ -104,21 +129,21 @@ export class User {
 
 ### Throttling
 
-Everything lives in `src/throttle/` (global `ThrottleModule`) and is configured by `throttle.config.ts`. Counters are in Redis (`ThrottleStore`, atomic Lua scripts, keys under `THROTTLE_KEY_PREFIX`), so they are shared by every instance and survive a restart. Every layer **fails open**: if Redis does not answer within 300 ms the request is allowed and the failure logged. The plan and decisions are in `docs/plans/2026-10-02-throttling.md`.
+Everything lives in `src/throttle/` (global `ThrottleModule`) and is configured by `throttle.config.ts`. Counters are in Redis (`ThrottleStore`, an atomic Lua script, keys under `THROTTLE_KEY_PREFIX`), so they are shared by every instance and survive a restart. Every layer **fails open**: if Redis does not answer within 300 ms the request is allowed and the failure logged (at most once a minute), and the store skips Redis for the next 5 seconds so an outage does not slow every request. A blocked key is refused without counting.
 
 `THROTTLE_ENABLED` switches every layer: on when `NODE_ENV=production`, off otherwise, unless set to exactly `true` or `false` (staging sets `true`). Durations ending in `_MS` are milliseconds. A request meets the layers in this order:
 
-1. **Per-IP tiers** — library `ThrottlerGuard`, a global guard before authentication, counted per controller handler: `ip-short` 30 / 10 s, `default` 300 / 60 s, `ip-long` 3000 / 1 h. A route's `@Throttle({ default: { limit, ttl } })` (see `AUTH_THROTTLE`) replaces the `default` tier only; the other tiers still apply.
+1. **Per-IP tiers** — `IpThrottlerGuard` (extends the library `ThrottlerGuard`), a global guard before authentication, counted per controller handler: `ip-short` 30 / 10 s, `default` 300 / 60 s, `ip-long` 3000 / 1 h. A route's `@Throttle({ default: { limit, ttl } })` replaces the `default` tier only; the other tiers still apply.
 2. **Authentication.**
-3. **Per-account tiers** — `UserThrottlerGuard`, a global guard after authentication, counted across routes and IPs: `user-medium` 120 / 60 s and `user-long` 2000 / 1 h. Members and admins have separate budgets.
-4. **Service budgets** — `LoginAttemptsProvider` (5 failed sign-ins per IP + email in 5 min, 20 per email in 1 h; scopes `user` and `admin`) and `ResendBudgetProvider` (3 verification-email requests per address per 15 min, counted before the account lookup).
+3. **Per-account tiers** — `UserThrottlerGuard`, a global guard after authentication, counted across routes and IPs (keys `user:<id>:<tier>` and `admin:<id>:<tier>`): `user-medium` 300 / 60 s and `user-long` 6000 / 1 h, each blocked 5 minutes once over. Members and admins have separate budgets; requests with no account pass.
+4. **Service budgets** (Day 3) — `LoginAttemptsProvider` (5 failed sign-ins per IP + email in 5 min, 20 per email in 1 h; scopes `user` and `admin`) and `ResendBudgetProvider` (3 verification-email requests per address per 15 min, counted before the account lookup).
 
 Rules for new code:
 
 - Any new route that checks a password by email must run the check inside `loginAttempts.guard(ip, email, scope, check)`. Only `UnauthorizedException` counts as a failure. User login and admin login already do; password reset calls `clearAccount`.
-- A webhook is exempted with `@SkipAllThrottles()`. A bare `@SkipThrottle()` skips the `default` tier only. Signature checks stay regardless.
-- A budget refusal is `BudgetExceededException(message, retryAfterMs)`: 429 with `{ statusCode, message, retryAfterSeconds }` and a `Retry-After` header. Request-rate refusals use the shared `TOO_MANY_REQUESTS_MESSAGE`.
-- Unit specs use `FakeThrottleStore` (`src/test-utils/throttle.fixtures.ts`). E2E suites run with throttling off; `test/throttling.e2e-spec.ts` overrides `throttleConfig.KEY` to turn it on with small limits against real Redis.
+- A webhook is exempted with `@SkipAllThrottles()` (`src/throttle/decorators/`): Postmark (Day 3), Stripe Identity (Day 9), Stripe payments, accounts and connect. A bare `@SkipThrottle()` skips the `default` tier only. Signature and Basic-auth checks stay regardless.
+- Every refusal is 429 with `{ statusCode, message, retryAfterSeconds }` and a `Retry-After` header. Request-rate refusals use `TOO_MANY_REQUESTS_MESSAGE` ("Too many attempts just now. Please wait a moment and try again."); a budget refusal (Day 3) is `BudgetExceededException(message, retryAfterMs)`.
+- To try throttling locally, start a copy with `THROTTLE_ENABLED=true`.
 
 ### Client IP behind a proxy
 
@@ -130,7 +155,9 @@ A global `RedisModule` (`src/redis/`) provides a shared `ioredis` client (`REDIS
 
 ### Queues (BullMQ)
 
-Background jobs run on BullMQ (`@nestjs/bullmq`), configured in a global `QueueModule` (`src/queue/`) from `REDIS_URL` (its own connection, `maxRetriesPerRequest: null`). Enqueue with `QueueService.enqueue(name, data, opts?)`. Jobs on the `default` queue are handled by `ExampleProcessor` (`@Processor('default')` extending `WorkerHost`) — dispatch on `job.name`. Add more queues with `BullModule.registerQueue({ name })` + a `@Processor` for each. A running Redis is required to process jobs.
+Background jobs run on BullMQ (`@nestjs/bullmq`), configured in a global `QueueModule` (`src/queue/`) from `REDIS_URL` (its own connection, `maxRetriesPerRequest: null`; keys under `QUEUE_PREFIX`). Queues: `default` (`QueueService.enqueue(name, data, opts?)`) and `domain-events`. Add a queue in `queue.constants.ts` and `BullModule.registerQueue`, and its `@Processor` (extending `WorkerHost`) in the module that owns the work.
+
+`APP_ROLE` says what a process does: `all` (the default when unset: one process serves HTTP and runs the jobs, as locally and on staging), `api` (HTTP only) or `worker` (jobs only, `npm run start:worker`; `start:worker:dev` locally). A processor is registered only where `runsJobs()` is true: list it as `...(runsJobs() ? [MyProcessor] : [])`. `main.ts` and `worker.ts` import `config/load-env` first, so `APP_ROLE` and `testToolsOn()` are read correctly while modules load. Each entry refuses the wrong role.
 
 ### Sessions and public auth
 
@@ -210,11 +237,23 @@ Storage sits behind the abstract `StorageProvider`; `S3StorageProvider` is the r
 
 - Every event is declared twice in `domain-event.registry.ts`: its payload type in `DomainEventPayloads` and its `version`, `analytics` flag and Joi schema in `DOMAIN_EVENTS`. Names are `area.action` (`user.signed_up`). Payloads carry ids and enums only — no emails, names or free text. Bump `version` when a payload changes.
 - Publish **after** the transaction commits: `DomainEventsService.publish(name, payload, { actorId })`. It never throws and returns `null` for an invalid payload. Events travel as one envelope (`id`, `name`, `version`, `occurredAt`, `actorId`, `payload`) on the `domain-events` BullMQ queue; if Redis does not answer within 2s the event is handled in-process instead.
-- Handle events by registering from `onModuleInit`: `DomainEventDispatcher.register(name | '*', handlerId, handler)`. `handlerId` must stay stable — each (event, handler) pair runs once (`IdempotencyService`, Redis `SET NX`, 7 days), so a redelivered job only reruns handlers that failed. Delivery is still at-least-once: a handler with lasting effects should also guard itself (as `analytics_events.event_id` is unique).
+- Handle events by registering from `onModuleInit`: `DomainEventDispatcher.register(name | '*', handlerId, handler)`. `handlerId` must stay stable — each (event, handler) pair runs once (`IdempotencyService` in `src/events/providers/`: Redis `SET NX` while running, then `done` for 7 days), so a redelivered job only reruns handlers that failed. If Redis does not answer, the handler runs anyway. Delivery is therefore at-least-once: a handler with lasting effects must also guard itself (as `analytics_events.event_id` is unique).
 - Retry convention for jobs: `EVENT_JOB_OPTIONS` — 5 attempts, exponential backoff from 2s, failed jobs kept. A malformed event fails once without retry.
 - Events marked `analytics: true` are stored in `analytics_events` by `AnalyticsRecorder`; Plan 8 adds PostHog/GA4 forwarding as further handlers.
 
-`QUEUE_PREFIX` (default `bull`) namespaces BullMQ keys; `test/setup-env.ts` sets it to `bachi-test` so e2e runs and a dev server can share one Redis.
+`QUEUE_PREFIX` (default `bull`) namespaces BullMQ keys and the handler claims, so two copies of the app can share one Redis without taking each other's jobs.
+
+### Admin alerts
+
+`AdminNotificationsModule` (`src/admin-notifications/`, global) stores alerts for the admin team; Day 16 adds the bell, `/notifications` and live delivery.
+
+- Every kind is declared in `admin-notification-kinds.ts` with its `section` (`needs_action` or `updates`), `audience` (`all` or `elevated`) and `urgent` flag; the row copies them.
+- `AdminNotificationsService.notify({ kind, sourceKey, title, body, href? }, manager?)`: pass the transaction's manager so the alert commits or rolls back with the decision it reports. `sourceKey` names what it is about (`provider-application:<id>:submitted`); a repeated key stores nothing. `href` is an admin panel path.
+- `notifySafely(input)` is for webhooks and jobs, outside any transaction: it never throws, so the alert never fails the work.
+
+### Platform settings
+
+`PlatformSettingsService` (`src/settings/`) is the one way to read them: `current()` gives the values, `currentVersion()` the version, note and saver too (both take an optional manager). Rows of `platform_settings_versions` are never updated or deleted (a trigger refuses it): a change is a new version. Version 1, "Starting values", is written by its migration (provider commission 8%, customer service fee 7%), the same as `DEFAULT_SETTINGS` (`settings/constants/platform-settings.constants.ts`). The defaults also fill any group a version lacks, and an empty table reads as version 0. Add a group to `PlatformSettingsValues` and `DEFAULT_SETTINGS` with its feature. Saving comes with the admin routes on Day 4. `BOOKING_RESPONSE_HOURS` (24) is a code constant, not a setting.
 
 ### Local infrastructure (Docker)
 
@@ -280,16 +319,17 @@ When creating a new seeder:
 
 ### Migrations
 
-Schema changes ship as TypeORM migrations in `src/migrations/`; `synchronize` stays off. The CLI loads `src/database/data-source.ts`, built from `buildDataSourceOptions()` in `src/config/typeorm.config.ts`.
+Schema changes ship as TypeORM migrations in `src/migrations/`; `synchronize` stays off. The CLI loads `src/database/data-source.ts`, built from `buildDataSourceOptions()` in `src/config/typeorm.config.ts`. Scripts default to `NODE_ENV=development`; on staging the compiled `npm run migration:run:prod` runs them.
 
 ```bash
 npm run migration:generate --name=AddThing   # diff entities against the configured DB
 npm run migration:run                        # apply pending migrations
 npm run migration:revert                     # undo the last migration
 npm run migration:show                       # list applied/pending
+npm run migration:create --name=AddThing     # empty migration to write by hand
 ```
 
-Constraints TypeORM cannot express (expression indexes, triggers) are hand-written in the migration; declare such indexes on the entity with `synchronize: false`. UUID defaults use `gen_random_uuid()` (`uuidExtension: 'pgcrypto'`, no extension install). `test/identity-schema.e2e-spec.ts` runs the migrations against `TEST_DATABASE_NAME` (default `bachi_test`) and fails if entities and migrations drift apart.
+Constraints TypeORM cannot express (expression indexes, triggers) are hand-written in the migration; declare such indexes on the entity with `synchronize: false`. Name constraints explicitly (`pk_`, `uq_`, `fk_`, `idx_`, `chk_` + table) in both the migration and the entity. UUID defaults use `gen_random_uuid()` (`uuidExtension: 'pgcrypto'`, no extension install). Check a new migration by hand: `migration:run`, `migration:revert`, `migration:run` again. Day 2's migrations are hand-written, because the scaffold's account entities are not migrated until Days 3–4 and `generate` would pick them up.
 
 ### Env files
 

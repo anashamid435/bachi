@@ -1,17 +1,32 @@
+// Loads the env file first: some modules read APP_ROLE and the test-tools
+// switch while they are being imported.
+import './config/load-env';
+import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { AppModule } from './app.module';
 import helmet from 'helmet';
+import { AppModule } from './app.module';
+import type { AppConfig } from './config/app.config';
+import { appRole } from './config/queue.config';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { OneMessageValidationPipe } from './common/pipes/one-message-validation.pipe';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  if (appRole() === 'worker') {
+    new Logger('Bootstrap').error(
+      'APP_ROLE=worker serves no HTTP. Start this process with `npm run start:worker`.',
+    );
+    process.exit(1);
+  }
 
-  // Trust the first proxy hop so `req.ip` is the real client IP (throttling,
-  // logging) behind a reverse proxy / load balancer. Adjust the count to match
-  // how many proxies sit in front of the app.
-  app.set('trust proxy', 1);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const config = app.get(ConfigService).get<AppConfig>('app');
+
+  // `req.ip` (throttling, audit, terms acceptance, request log) is read from
+  // X-Forwarded-For through this many reverse proxies (TRUST_PROXY_HOPS).
+  app.set('trust proxy', config?.trustProxyHops ?? 1);
 
   // Security headers. CSP is disabled because the Swagger UI (/api) serves
   // inline scripts/styles; JSON API responses are unaffected by CSP.
@@ -29,19 +44,14 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Enable validation pipes globally
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
-    }),
-  );
+  // One sentence per failing field; never Nest's stock ValidationPipe.
+  app.useGlobalPipes(new OneMessageValidationPipe());
+  // One error shape; unknown errors are logged and answered 500 without details.
+  app.useGlobalFilters(new AllExceptionsFilter());
+  // Lets queue workers finish their job on shutdown.
+  app.enableShutdownHooks();
 
-  const appName = process.env.APP_NAME ?? 'Template';
+  const appName = process.env.APP_NAME ?? 'Bachi';
 
   // Swagger configuration
   const swaggerConfig = new DocumentBuilder()
@@ -54,7 +64,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api', app, document);
 
-  const port = process.env.PORT ?? 5613;
+  const port = process.env.PORT ?? 5614;
 
   await app.listen(port);
 }

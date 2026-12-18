@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { Job, JobsOptions, Queue } from 'bullmq';
 import { DEFAULT_QUEUE } from './queue.constants';
 
+/** Puts a job on the `default` queue. */
 @Injectable()
 export class QueueService {
   constructor(@InjectQueue(DEFAULT_QUEUE) private readonly queue: Queue) {}

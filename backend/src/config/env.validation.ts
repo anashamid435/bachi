@@ -7,17 +7,25 @@ export default Joi.object({
   FRONTEND_URL: Joi.string().required(),
   ADMIN_URL: Joi.string().uri(),
   APP_URL: Joi.string().uri(),
-  THROTTLE_TTL: Joi.number().default(60),
-  THROTTLE_LIMIT: Joi.number().default(60),
-  REDIS_URL: Joi.string(),
+  /* Reverse proxies in front of the API (Express trust proxy) */
+  TRUST_PROXY_HOPS: Joi.number().integer().min(0).default(1),
+  /* /dev/... routes: on outside production, or with "true" */
+  TEST_TOOLS_ENABLED: Joi.string().valid('true', 'false'),
+  /* Redis, queues and the process role */
+  REDIS_URL: Joi.string()
+    .uri({ scheme: ['redis', 'rediss'] })
+    .default('redis://localhost:6379'),
+  QUEUE_PREFIX: Joi.string().default('bull'),
+  APP_ROLE: Joi.string().valid('all', 'api', 'worker').default('all'),
+  /* Throttling: on in production, off elsewhere unless set */
+  THROTTLE_ENABLED: Joi.string().valid('true', 'false'),
+  THROTTLE_KEY_PREFIX: Joi.string().default('throttle'),
   /* Database configuration */
   DATABASE_PORT: Joi.number().port().default(5432),
   DATABASE_USERNAME: Joi.string().required(),
   DATABASE_PASSWORD: Joi.string().required(),
   DATABASE_NAME: Joi.string().required(),
   DATABASE_HOST: Joi.string().default('localhost'),
-  DATABASE_SYNC: Joi.bool().default(false),
-  DATABASE_AUTOLOAD: Joi.bool().default(false),
   /* JWT configuration */
   JWT_SECRET: Joi.string().required(),
   JWT_SECRET_ADMIN: Joi.string().required(),
